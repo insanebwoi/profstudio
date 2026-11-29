@@ -1,11 +1,12 @@
 // ProfStudio on Vercel: one serverless function for the whole API.
-// The face index (data/) is bundled with this function only — it is never a public file.
+// The face index (site-data/) is bundled with this function only — it is never a public file.
+// Team login comes from Vercel environment variables: PROFSTUDIO_USER, PROFSTUDIO_PASS, PROFSTUDIO_SECRET.
 // Public visitors can only send a face code to /api/scan; everything else needs the team login.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DATA = path.join(process.cwd(), 'data');
+const DATA = path.join(process.cwd(), 'site-data');
 const COOKIE = 'ps_session';
 const SESSION_DAYS = 30;
 let DB = null;
@@ -131,10 +132,18 @@ function cookies(req) {
   (req.headers.cookie || '').split(';').forEach((c) => { const i = c.indexOf('='); if (i > 0) out[c.slice(0, i).trim()] = decodeURIComponent(c.slice(i + 1).trim()); });
   return out;
 }
+function authConfig() {
+  const user = process.env.PROFSTUDIO_USER || 'profcon';
+  const pass = process.env.PROFSTUDIO_PASS || '';
+  // without its own secret, sessions are signed with a key derived from the password
+  const secret = process.env.PROFSTUDIO_SECRET || (pass ? crypto.createHash('sha256').update(`ps|${pass}`).digest('hex') : '');
+  return { user, pass, secret };
+}
 function verify(a, user, pass) {
-  const h = crypto.pbkdf2Sync(String(pass), Buffer.from(a.salt, 'hex'), a.iter, 32, 'sha256').toString('hex');
+  if (!a.pass) return false;                              // team login switched off until a password is set
+  const h = (x) => crypto.createHash('sha256').update(String(x)).digest();
   const okU = String(user).trim().toLowerCase() === a.user.toLowerCase();
-  const okP = h.length === a.hash.length && crypto.timingSafeEqual(Buffer.from(h), Buffer.from(a.hash));
+  const okP = crypto.timingSafeEqual(h(pass), h(a.pass));
   return okU && okP;
 }
 
@@ -155,11 +164,11 @@ async function body(req) {
 
 module.exports = async (req, res) => {
   const db = load();
-  const a = db.idx.auth;
+  const a = authConfig();
   const url = new URL(req.url, 'http://x');
   const route = (url.searchParams.get('path') || url.pathname.replace(/^\/api\/?/, '')).replace(/\/$/, '');
   const q = url.searchParams;
-  const team = !!checkSession(cookies(req)[COOKIE], a.secret);
+  const team = !!(a.secret && checkSession(cookies(req)[COOKIE], a.secret));
   const parts = route.split('/');
   try {
     if (route === 'status') {
@@ -170,7 +179,7 @@ module.exports = async (req, res) => {
       const b = await body(req);
       if (!verify(a, b.user || '', b.password || '')) {
         await new Promise((r) => setTimeout(r, 700));
-        return send(res, 401, { detail: 'Wrong username or password.' });
+        return send(res, 401, { detail: a.pass ? 'Wrong username or password.' : 'Team login is not set up yet (add PROFSTUDIO_PASS in Vercel).' });
       }
       return send(res, 200, { ok: true }, { 'set-cookie': `${COOKIE}=${makeSession(a.user, a.secret)}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax` });
     }

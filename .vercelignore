@@ -1,0 +1,8 @@
+.venv
+data
+models
+profstudio
+*.py
+requirements.txt
+run.sh
+setup.sh

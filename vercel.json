@@ -1,7 +1,10 @@
 {
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "rm -rf public && mkdir -p public/models && cp -R web/. public/ && cp site-models/*.onnx public/models/",
   "outputDirectory": "public",
   "functions": {
-    "api/index.js": { "includeFiles": "data/**", "memory": 1024, "maxDuration": 20 }
+    "api/index.js": { "includeFiles": "site-data/**", "memory": 1024, "maxDuration": 20 }
   },
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/index?path=:path*" }

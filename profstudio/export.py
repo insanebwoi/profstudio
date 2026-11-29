@@ -2,10 +2,11 @@
 
     python -m profstudio.export <out_dir>
 
-Writes <out_dir>/index.json (photos, faces, people, settings, hashed team login) and
+Writes <out_dir>/index.json (photos, faces, people, settings) and
 emb_r.bin / emb_s.bin (face codes, int8 + one scale per face). Only Google Drive photos
 are exported: the site shows them straight from Drive. These files are bundled with the
-site's API function only and are never published as public files or committed to git.
+site's API function only (never a public file). The team password is not in them: it is a
+Vercel environment variable.
 """
 from __future__ import annotations
 
@@ -16,7 +17,6 @@ from pathlib import Path
 
 import numpy as np
 
-from . import auth
 from .search import CLUSTER_SIZE, LEVELS, MIN_SEARCH_SIZE, SMALL_ANCHOR, SMALL_FACE, SMALL_SHIFT
 from .store import Store
 
@@ -47,7 +47,6 @@ def main(out: Path) -> None:
                                         "(name IS NULL), nphotos DESC")]
     fid = {f["id"] for f in faces}
     persons = [p for p in persons if p["cover_face"] in fid]
-    creds = auth.load_credentials(ROOT / ".env")
     idx = {
         "event": store.get("event", "Profcon"),
         "generated": time.time(),
@@ -64,11 +63,10 @@ def main(out: Path) -> None:
             "person": [f["person_id"] or 0 for f in faces],
         },
         "persons": persons,
-        "auth": {k: creds[k] for k in ("user", "salt", "iter", "hash", "secret")},
     }
     (out / "index.json").write_text(json.dumps(idx, separators=(",", ":")))
     print(f"Exported {len(photos)} photos, {n} faces, {len(persons)} people → {out}")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build" / "data")
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site-data")

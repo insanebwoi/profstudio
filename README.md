@@ -45,16 +45,19 @@ A folder on this computer (for example a photographer's card dump) also works: p
 
 ## Team login
 
-On first start ProfStudio writes `.env` with `PROFSTUDIO_USER=profcon` and a random `PROFSTUDIO_PASS`. Change them there, restart, and run `./deploy.sh` again so the website uses the new password (only a salted hash goes to Vercel). The studio Mac itself is always logged in.
+The website's team login comes from Vercel → Project → Settings → Environment Variables:
+`PROFSTUDIO_USER` (default `profcon`), `PROFSTUDIO_PASS`, and optionally `PROFSTUDIO_SECRET` (any long random text; changing it logs everyone out). Until `PROFSTUDIO_PASS` is set, only the public face scan works.
+The studio Mac uses its own `.env` (created on first start) for phones on the venue Wi-Fi; the Mac itself is always logged in.
 
-## Publish the website (Vercel)
+## Publish the website (Vercel, from GitHub)
+
+The Vercel project is connected to this GitHub repo; every push redeploys. After new photos are analysed:
 
 ```bash
-./deploy.sh login     # once: sign in to the Vercel account for ProfStudio (kept separate in ~/.profstudio-vercel)
-./deploy.sh           # export the face index + deploy
+./publish.sh
 ```
 
-Run `./deploy.sh` again after new photos are analysed. The face index is bundled with the site's API function only; it is never a public file and never in git.
+It exports the face index into `site-data/` (photo list + face codes, no photos, no passwords), commits and pushes. `site-data/` is bundled only with the API function and is never served as a public file.
 
 ## Speed
 
