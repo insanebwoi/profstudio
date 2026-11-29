@@ -1,0 +1,6 @@
+{
+  "name": "profstudio",
+  "private": true,
+  "description": "ProfStudio — Find your Profcon photos",
+  "engines": { "node": ">=20" }
+}

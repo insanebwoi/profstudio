@@ -1,0 +1,9 @@
+.venv/
+data/
+models/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+build/
+.vercel/

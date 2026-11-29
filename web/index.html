@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ProfStudio · Find your Profcon photos</title>
+<meta name="description" content="Take a selfie and find every Profcon photo you are in.">
+<meta name="theme-color" content="#006838">
+<link rel="icon" href="img/mark.svg">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="public">
+<header class="top">
+  <a class="brand" href="#/" aria-label="ProfStudio home">
+    <img src="img/mark.svg" alt="" class="brand-mark">
+    <span class="brand-name">Prof<b>Studio</b></span>
+    <span class="brand-event" id="eventName">Profcon</span>
+  </a>
+  <nav class="tabs" id="tabs">
+    <a href="#/photos" data-tab="photos" class="team-only">Photos</a>
+    <a href="#/people" data-tab="people" class="team-only">People</a>
+    <a href="#/findme" data-tab="findme" class="tab-cta team-only">Find me</a>
+    <a href="#/studio" data-tab="studio" class="admin-only">Studio</a>
+  </nav>
+  <div class="top-right">
+    <button class="job" id="jobPill" hidden>
+      <span class="spinner"></span><span id="jobText">Indexing</span>
+    </button>
+    <button class="icon-btn admin-only" id="shareBtn" title="Open on phones">
+      <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" fill="currentColor"/></svg>
+    </button>
+    <button class="btn small ghost public-only" id="loginBtn">Team login</button>
+    <button class="btn small ghost team-only logout-only" id="logoutBtn" hidden>Log out</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- PHOTOS (team) -->
+  <section class="view" id="view-photos">
+    <div class="bar">
+      <div class="bar-left">
+        <h1 class="h">All photos <span class="count" id="photoCount"></span></h1>
+        <div class="chips" id="folderChips"></div>
+      </div>
+      <div class="bar-right">
+        <select id="facesFilter" class="select" aria-label="Filter">
+          <option value="">All photos</option>
+          <option value="with">With people</option>
+          <option value="group">Group photos</option>
+        </select>
+      </div>
+    </div>
+    <div class="hint">Click any photo — ProfStudio finds every other photo of the people in it.</div>
+    <div id="newPill" class="new-pill" hidden></div>
+    <div class="justified" id="gallery"></div>
+    <div class="empty" id="photosEmpty" hidden></div>
+  </section>
+
+  <!-- PEOPLE (team) -->
+  <section class="view" id="view-people">
+    <div class="bar">
+      <div class="bar-left"><h1 class="h">People <span class="count" id="peopleCount"></span></h1></div>
+    </div>
+    <div class="hint">Everyone found in two or more photos, most photographed first.</div>
+    <div class="people" id="people"></div>
+    <div class="empty" id="peopleEmpty" hidden>People appear here once photos are analysed.</div>
+  </section>
+
+  <!-- PERSON (team) -->
+  <section class="view" id="view-person">
+    <div class="person-head">
+      <a class="back" href="#/people">← People</a>
+      <div class="person-id">
+        <div class="face-circle big" id="personFace"></div>
+        <div>
+          <h1 class="h" id="personName">Person</h1>
+          <div class="sub" id="personSub"></div>
+        </div>
+        <button class="btn ghost admin-only" id="renameBtn">Name</button>
+      </div>
+    </div>
+    <div class="results-bar" id="personBar"></div>
+    <div class="justified" id="personGrid"></div>
+  </section>
+
+  <!-- FIND ME (public) -->
+  <section class="view" id="view-findme">
+    <div class="findme">
+      <div class="findme-card" id="findmeStart">
+        <img src="img/mark.svg" class="findme-mark" alt="">
+        <h1>Find your photos</h1>
+        <p>Take a selfie. ProfStudio looks through every <span class="ev-name">Profcon</span> photo and shows only the ones you are in.</p>
+        <div class="findme-actions">
+          <label class="btn primary big">
+            <input type="file" accept="image/*" capture="user" id="selfieCam" hidden>
+            Take a selfie
+          </label>
+          <label class="btn ghost big">
+            <input type="file" accept="image/*" id="selfieFile" hidden>
+            Upload a photo
+          </label>
+        </div>
+        <p class="fine">Your selfie stays on your phone — only a face code is used to search, and nothing is saved.</p>
+      </div>
+      <div class="findme-result" id="findmeResult" hidden>
+        <div class="selfie-wrap">
+          <div class="selfie-frame" id="selfieFrame"><img id="selfieImg" alt="Your photo"></div>
+          <div class="selfie-side">
+            <div class="seg light" id="findLevel">
+              <button data-lv="strict">Strict</button><button data-lv="balanced">Balanced</button><button data-lv="loose">Loose</button>
+            </div>
+            <button class="btn ghost" id="selfieAgain">Try another photo</button>
+          </div>
+        </div>
+        <div class="selfie-results">
+          <div class="results-bar" id="findmeBar"></div>
+          <div class="justified" id="findmeGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDIO (studio computer only) -->
+  <section class="view" id="view-studio">
+    <div class="studio">
+      <div class="panel">
+        <h2>Photo folders</h2>
+        <p class="sub">Paste a Google Drive folder link (shared as <em>Anyone with the link</em>) or a folder on this computer. Drive photos are read from Drive and not stored here.</p>
+        <form class="add-src" id="addSource">
+          <input id="srcInput" placeholder="https://drive.google.com/drive/folders/…  or  /Users/you/Pictures/Profcon" autocomplete="off">
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <div class="src-msg" id="srcMsg"></div>
+        <div class="sources" id="sources"></div>
+      </div>
+      <div class="panel">
+        <h2>Sync</h2>
+        <div class="progress"><div id="progBar"></div></div>
+        <div class="sub" id="progText">Idle</div>
+        <div class="row">
+          <button class="btn primary" id="syncBtn">Sync now</button>
+          <label class="sub">Check for new photos
+            <select class="select" id="autoSel">
+              <option value="0">off</option>
+              <option value="2">every 2 min</option>
+              <option value="5">every 5 min</option>
+              <option value="15">every 15 min</option>
+              <option value="60">every hour</option>
+            </select>
+          </label>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="panel">
+        <h2>Event name</h2>
+        <form class="add-src" id="eventForm">
+          <input id="eventInput" placeholder="Profcon" maxlength="80">
+          <button class="btn ghost" type="submit">Save</button>
+        </form>
+        <h2 style="margin-top:22px">Team login</h2>
+        <p class="sub">Username <b id="teamUser"></b>. The password is in the <code>.env</code> file in the ProfStudio folder. Anyone can use Find me; only the team sees all photos.</p>
+      </div>
+      <div class="panel share-panel">
+        <h2>Open on phones</h2>
+        <p class="sub">Phones on the same Wi-Fi scan this to use <b>Find me</b>.</p>
+        <img id="qrImg" alt="QR code" class="qr">
+        <div class="lan" id="lanUrl"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- VIEWER -->
+<div class="viewer" id="viewer" hidden>
+  <div class="v-top">
+    <button class="icon-btn light" id="vClose" title="Close (Esc)">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <div class="v-title"><b id="vName"></b><span id="vMeta"></span></div>
+    <div class="v-actions">
+      <a class="btn small light team-only" id="vDrive" target="_blank" rel="noopener">Open in Drive</a>
+      <button class="btn small yellow" id="vDownload">Download</button>
+    </div>
+  </div>
+  <div class="v-body">
+    <div class="v-stage" id="vStage">
+      <button class="v-nav prev" id="vPrev" title="Previous (←)">‹</button>
+      <div class="v-frame" id="vFrame">
+        <img id="vImg" alt="">
+        <div class="v-boxes" id="vBoxes"></div>
+        <div class="scan" id="vScan"></div>
+      </div>
+      <button class="v-nav next" id="vNext" title="Next (→)">›</button>
+    </div>
+    <aside class="v-side">
+      <div class="v-side-head">
+        <div class="v-side-title">Matching photos</div>
+        <div class="seg" id="levelSeg">
+          <button data-lv="strict">Strict</button><button data-lv="balanced">Balanced</button><button data-lv="loose">Loose</button>
+        </div>
+      </div>
+      <div class="v-faces" id="vFaces"></div>
+      <div class="results-bar dark" id="vBar"></div>
+      <div class="v-results" id="vResults"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="loginModal" hidden>
+  <form class="modal-card" id="loginForm">
+    <img src="img/mark.svg" alt="" class="modal-mark">
+    <h2>Team login</h2>
+    <p class="sub">For the Profcon media team — see and search every photo.</p>
+    <input id="loginUser" placeholder="Username" autocomplete="username" autocapitalize="none" required>
+    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password" required>
+    <div class="src-msg" id="loginMsg"></div>
+    <button class="btn primary" type="submit">Log in</button>
+    <button class="btn ghost" type="button" data-close>Cancel</button>
+  </form>
+</div>
+
+<div class="modal" id="shareModal" hidden>
+  <div class="modal-card">
+    <h2>Open ProfStudio on phones</h2>
+    <p class="sub">Same Wi-Fi as this computer. Scan, then tap <b>Take a selfie</b>.</p>
+    <img id="qrImg2" class="qr" alt="QR code">
+    <div class="lan" id="lanUrl2"></div>
+    <button class="btn primary" data-close>Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="zip.js"></script>
+<script src="scan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

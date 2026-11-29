@@ -1,0 +1,17 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": { "includeFiles": "data/**", "memory": 1024, "maxDuration": 20 }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index?path=:path*" }
+  ],
+  "headers": [
+    { "source": "/models/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Permissions-Policy", "value": "camera=(self)" }
+    ] }
+  ]
+}
