@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")"
 ROOT=$PWD
 OUT=${PROFSTUDIO_DEPLOY_DIR:-$HOME/.profstudio-deploy/profstudio}
-VC=(npx -y vercel@latest --global-config "$HOME/.profstudio-vercel")
+VC=(npx -y vercel --global-config "$HOME/.profstudio-vercel")
 export DYLD_LIBRARY_PATH=/opt/homebrew/opt/expat/lib
 
 if [ "$1" = "login" ]; then "${VC[@]}" login; exit; fi
