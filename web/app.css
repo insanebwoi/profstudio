@@ -310,7 +310,8 @@ main { padding: 0 24px 80px; }
   .v-side .results-bar { margin: 6px 10px 8px; }
   .v-side-head { padding: 10px 10px 4px; }
   .v-top { padding: 8px 10px; }
-  .v-actions .btn.light { display: none; }
+  #vDrive, #vStar { display: none !important; }
+  .v-actions .btn.small { padding: 7px 10px 6px; font-size: 12.5px; }
   .findme-card { margin: 24px auto; padding: 36px 20px; }
   .findme-card h1 { font-size: 32px; }
   .findme-result { grid-template-columns: 1fr; gap: 16px; }
@@ -511,3 +512,10 @@ body.admin .logout-only { display: none !important; }
 }
 .tabs a { white-space: nowrap; }
 .card-preview canvas { max-height: 52vh; width: auto; max-width: 100%; }
+/* phones: logo + buttons on the first row, the tabs on their own row */
+@media (max-width: 860px) {
+  .top { flex-wrap: wrap; height: auto; padding: 8px 12px 6px; row-gap: 6px; }
+  .tabs { order: 3; flex: 1 0 100%; }
+  .tabs a { flex: 1 0 auto; text-align: center; }
+  .brand-name { display: inline; font-size: 18px; }
+}
