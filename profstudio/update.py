@@ -70,6 +70,9 @@ def hydrate(store: Store, site: Path) -> int:
     store.set("schedule", st.get("schedule_text", ""))
     store.set("site_url", st.get("site_url", ""))
     store.set("hide_minors", "1" if st.get("hide_minors", True) else "0")
+    store.set("links", json.dumps(st.get("links", {})))
+    store.set("about", st.get("about", ""))
+    store.set("highlights", json.dumps(st.get("highlights", [])))
     return len(rows)
 
 

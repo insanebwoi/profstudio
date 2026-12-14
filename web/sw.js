@@ -1,6 +1,6 @@
 /* ProfStudio offline support: the app opens instantly and the face scanner's models
    (16 MB) are downloaded once. The API and the photos themselves are never cached here. */
-const V = 'ps-v5';
+const V = 'ps-v6';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'scan.js', 'zip.js', 'i18n.js', 'media.js',
   'img/mark.svg', 'img/mark-mono.svg', 'manifest.webmanifest'];
 

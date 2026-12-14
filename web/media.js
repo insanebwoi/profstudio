@@ -73,23 +73,38 @@
 
   // ------------------------------------------------------------ "I was at" card
   /** 1080×1350 card (Instagram 4:5) built around the person's face in a photo. */
-  async function card(photo, box, { event = 'Profcon', site = '', top = 'I was at', foot = 'Find your photos at' } = {}) {
+  /** Zoom that keeps the face large (about `widths` face widths across the frame). */
+  function faceZoom(img, box, w, h, widths) {
+    if (!box) return 1;
+    const faceW = (box[2] - box[0]) * img.naturalWidth;
+    const base = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    return Math.max(1, Math.min(2.6, w / (faceW * widths) / base));
+  }
+  // a photo item, or the visitor's own selfie (a data URL) for the profile picture
+  const photoSrc = (photo) => photo.src || photo.u + 1600;
+
+  /** Share image built around the person's face. format:
+      post   1080×1350 (Instagram / WhatsApp post)
+      status 1080×1920 (WhatsApp status / Instagram story)
+      dp     1080×1080 profile picture: round photo + event ring, safe for a circle crop */
+  async function card(photo, box, { event = 'Profcon', site = '', top = 'I was at', foot = 'Find your photos at', format = 'post' } = {}) {
     await fonts();
-    const W = 1080, H = 1350, c = canvas(W, H), ctx = c.getContext('2d');
+    if (format === 'dp') return dp(photo, box, { event, top });
+    const story = format === 'status';
+    const W = 1080, H = story ? 1920 : 1350, c = canvas(W, H), ctx = c.getContext('2d');
     ctx.fillStyle = YELLOW; ctx.fillRect(0, 0, W, H);
+    const y0 = story ? 150 : 64;                     // stories: keep clear of the app's top bar
     try {
       const m = await mark(true);
-      ctx.globalAlpha = 0.07; ctx.drawImage(m, W - 520, -260, 900, 900); ctx.globalAlpha = 1;
-      const mc = await mark(false); ctx.drawImage(mc, 70, 64, 86, 86);
+      ctx.globalAlpha = 0.07; ctx.drawImage(m, W - 520, y0 - 324, 900, 900); ctx.globalAlpha = 1;
+      const mc = await mark(false); ctx.drawImage(mc, 70, y0, 86, 86);
     } catch (_) {}
     ctx.fillStyle = GREEN; ctx.font = `700 30px ${FONT}`; ctx.textBaseline = 'middle';
-    ctx.fillText('ProfStudio', 176, 107);
-    const img = await loadImg(photo.u + 1600);
-    const px = 70, py = 196, pw = W - 140, ph = 800;
+    ctx.fillText('ProfStudio', 176, y0 + 43);
+    const img = await loadImg(photoSrc(photo));
+    const px = 70, py = y0 + 132, pw = W - 140, ph = story ? 1180 : 800;
     const fx = box ? (box[0] + box[2]) / 2 : 0.5, fy = box ? (box[1] + box[3]) / 2 : 0.45;
-    // keep the face large: crop to about 3.2 face widths when the photo is wide
-    let zoom = 1;
-    if (box) { const faceW = (box[2] - box[0]) * img.naturalWidth; const base = Math.max(pw / img.naturalWidth, ph / img.naturalHeight); zoom = Math.max(1, Math.min(2.4, pw / (faceW * 3.2) / base)); }
+    const zoom = faceZoom(img, box, pw, ph, 3.2);
     ctx.save(); round(ctx, px, py, pw, ph, 36); ctx.clip();
     ctx.drawImage(img, ...coverRect(img.naturalWidth, img.naturalHeight, pw, ph, fx, fy, zoom), px, py, pw, ph);
     ctx.restore();
@@ -102,7 +117,40 @@
     ctx.fillText(event, px - 4, py + ph + 186);
     ctx.fillStyle = INK; ctx.font = `500 28px ${FONT}`;
     const s = site.replace(/^https?:\/\//, '').replace(/\/$/, '');
-    ctx.fillText(s ? `${foot} ${s}` : foot, px, H - 56);
+    ctx.fillText(s ? `${foot} ${s}` : foot, px, story ? H - 150 : H - 56);
+    return c;
+  }
+
+  async function dp(photo, box, { event, top }) {
+    const W = 1080, c = canvas(W, W), ctx = c.getContext('2d');
+    const cx = 540, cy = 520, r = 420;
+    ctx.fillStyle = YELLOW; ctx.fillRect(0, 0, W, W);
+    try { const m = await mark(true); ctx.globalAlpha = 0.08; ctx.drawImage(m, -60, -60, 1200, 1200); ctx.globalAlpha = 1; } catch (_) {}
+    // the event ring
+    const g = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+    g.addColorStop(0, '#39B54A'); g.addColorStop(0.5, GREEN2); g.addColorStop(1, GREEN);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r + 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = YELLOW; ctx.beginPath(); ctx.arc(cx, cy, r + 10, 0, Math.PI * 2); ctx.fill();
+    const img = await loadImg(photoSrc(photo));
+    const fx = box ? (box[0] + box[2]) / 2 : 0.5, fy = box ? (box[1] + box[3]) / 2 : 0.45;
+    const zoom = faceZoom(img, box, 2 * r, 2 * r, 2.3);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(img, ...coverRect(img.naturalWidth, img.naturalHeight, 2 * r, 2 * r, fx, fy - 0.02, zoom), cx - r, cy - r, 2 * r, 2 * r);
+    ctx.restore();
+    // badge with the mark at the top, ribbon with the words at the bottom (both inside a circle crop)
+    try {
+      const m = await mark(false);
+      ctx.fillStyle = YELLOW; ctx.beginPath(); ctx.arc(cx, 112, 74, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 8; ctx.strokeStyle = GREEN; ctx.stroke();
+      ctx.drawImage(m, cx - 56, 56, 112, 112);
+    } catch (_) {}
+    const text = `${top} ${event}`;
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    const size = fit(ctx, text, 500, 54, 800);
+    const tw = ctx.measureText(text).width + 70, th = size + 44;
+    ctx.fillStyle = GREEN; round(ctx, cx - tw / 2, 900 - th / 2, tw, th, th / 2); ctx.fill();
+    ctx.fillStyle = YELLOW; ctx.font = `800 ${size}px ${FONT}`; ctx.fillText(text, cx, 902);
+    ctx.textAlign = 'left';
     return c;
   }
 

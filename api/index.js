@@ -130,7 +130,20 @@ function pub(db, p) {
     tags: p.tags || [], grp: p.grp, best: p.best, blur: p.blur, q: p.q, credit: creditFor(db, p.folder),
     u: `https://lh3.googleusercontent.com/d/${p.key}=s`, o: `https://lh3.googleusercontent.com/d/${p.key}=s0` };
 }
-const PUBLIC_MAX = 400;                                  // a public answer never holds more photos than this
+const PUBLIC_MAX = 400;
+const HIGHLIGHTS_MAX = 120;
+// highlights: the Studio's picks (in site-data), plus changes the team made on the website (storage)
+async function highlightIds(db) {
+  let ids = ((db.idx.settings || {}).highlights || []).filter((i) => db.photos.has(i));
+  if (hasKV()) {
+    try {
+      const [add, del] = await kv([['SMEMBERS', `${P}hl:add`], ['SMEMBERS', `${P}hl:del`]]);
+      const d = new Set((del || []).map(Number));
+      ids = [...(add || []).map(Number).filter((i) => db.photos.has(i) && !ids.includes(i)).sort((x, y) => y - x), ...ids].filter((i) => !d.has(i));
+    } catch (_) { /* fall back to the Studio's picks */ }
+  }
+  return ids.slice(0, HIGHLIGHTS_MAX);
+}                                  // a public answer never holds more photos than this
 // what the public may see of a photo: no Drive link (that page could lead to the folder)
 const publicItems = (items) => items.slice(0, PUBLIC_MAX).map(({ link, ...rest }) => rest);
 const withPhotos = (db, ms) => ms.filter((m) => db.photos.has(m.photo)).map((m) => ({ ...pub(db, db.photos.get(m.photo)), ...m }));
@@ -324,9 +337,10 @@ module.exports = async (req, res) => {
     if (route === 'status') {
       const st = db.idx.settings || {};
       return send(res, 200, { mode: 'cloud', team, admin: false, event: db.idx.event, indexed: db.photos.size, faces: db.n,
-        settings: { site_url: st.site_url || '', hide_minors: st.hide_minors !== false, credits: st.credits || {}, schedule: st.schedule || [] },
+        settings: { site_url: st.site_url || '', hide_minors: st.hide_minors !== false, credits: st.credits || {}, schedule: st.schedule || [],
+          links: st.links || {}, about: st.about || '' },
         tags: db.idx.tags || [], tag_words: db.idx.tag_words || [],
-        features: { share: !!a.secret, notify: hasKV(), hide: hasKV(), stats: hasKV() },
+        features: { share: !!a.secret, notify: hasKV(), hide: hasKV(), stats: hasKV(), feedback: hasKV() },
         ...(team ? { photos: db.photos.size, people: db.idx.persons.length, generated: db.idx.generated } : {}) });
     }
     if (route === 'login' && M === 'POST') {
@@ -357,6 +371,21 @@ module.exports = async (req, res) => {
       if (obj.n) { const pid = db.byName.get(obj.n); ms = pid ? personPhotos(db, pid) : []; }
       else ms = unpackIds(obj.i).map((photo) => ({ photo }));
       return send(res, 200, { title: obj.t || '', items: publicItems(withPhotos(db, ms.slice(0, PUBLIC_MAX))) });
+    }
+    if (route === 'highlights' && M === 'GET') {           // the public album the team picked
+      return send(res, 200, { items: publicItems(withPhotos(db, (await highlightIds(db)).map((photo) => ({ photo })))) });
+    }
+    if (route === 'feedback' && M === 'POST') {             // rate the event
+      if (!hasKV()) return send(res, 501, { detail: 'Not available yet.' });
+      if (await limited('feedback', ip, 4, 3600)) return send(res, 429, { detail: 'Thank you! You already sent feedback.' });
+      const b = await body(req);
+      const rating = Math.round(+b.rating);
+      if (!(rating >= 1 && rating <= 5)) return send(res, 400, { detail: 'Pick 1 to 5 stars.' });
+      const fb = { rating, text: String(b.text || '').trim().slice(0, 600), name: String(b.name || '').trim().slice(0, 60),
+        lang: b.lang === 'ml' ? 'ml' : 'en', at: Date.now() };
+      await kv([['LPUSH', `${P}fb`, JSON.stringify(fb)], ['LTRIM', `${P}fb`, 0, 4999]]);
+      await count({ feedback: 1 });
+      return send(res, 200, { ok: true });
     }
     if (route === 'hit' && M === 'POST') {                // usage counters: downloads, cards, shares
       const b = await body(req);
@@ -468,6 +497,23 @@ module.exports = async (req, res) => {
     }
 
     // ------------------------------------------------ dashboard (needs storage)
+    if (route === 'highlights' && M === 'POST') {           // team: add or remove a highlight
+      if (!hasKV()) return send(res, 501, { detail: 'On the website, highlights are picked in the Studio on the Mac (or connect storage).' });
+      const b = await body(req);
+      const id = +b.id;
+      if (!db.photos.has(id)) return send(res, 404, { detail: 'Not found' });
+      if (b.on && (await highlightIds(db)).length >= HIGHLIGHTS_MAX) return send(res, 400, { detail: `Highlights hold up to ${HIGHLIGHTS_MAX} photos.` });
+      await kv(b.on ? [['SADD', `${P}hl:add`, id], ['SREM', `${P}hl:del`, id]] : [['SADD', `${P}hl:del`, id], ['SREM', `${P}hl:add`, id]]);
+      return send(res, 200, { ok: true, ids: await highlightIds(db) });
+    }
+    if (route === 'feedback' && M === 'GET') {
+      if (!hasKV()) return send(res, 200, { enabled: false, items: [] });
+      const all = ((await kv1('LRANGE', `${P}fb`, 0, 4999)) || []).map((x) => JSON.parse(x));
+      const dist = [0, 0, 0, 0, 0];
+      all.forEach((f) => dist[f.rating - 1]++);
+      return send(res, 200, { enabled: true, count: all.length, avg: all.length ? all.reduce((s2, f) => s2 + f.rating, 0) / all.length : 0,
+        dist, items: all.filter((f) => f.text).slice(0, 200) });
+    }
     if (route === 'stats') {
       if (!hasKV()) return send(res, 200, { enabled: false });
       const days = [];

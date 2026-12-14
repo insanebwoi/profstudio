@@ -22,6 +22,10 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 | **Hide me** | Keeps your face out of Find me for everyone, including you. |
 | **മലയാളം / English** | Every public screen in both languages (follows the phone's language, switch at the top). |
 | **Install as an app** | Add to home screen; opens instantly and keeps the face scanner's models offline. |
+| **Profile picture & Status** | The card maker also makes a round profile picture with the event ring ("I was at Profcon", safe for WhatsApp's circle crop) and a 9:16 Status/Story — from their photos or their own selfie. |
+| **Programme** | The schedule from the Studio, with **Now** and **Next** during the event, the event's about text and links (Instagram, YouTube, website, location, WhatsApp channel). |
+| **Highlights** | A small public album the media team picks (☆ Highlight in the photo viewer, up to 120). Never the whole gallery. |
+| **Feedback** | Star rating and a note on the Programme page; results on the Dashboard. Needs the Upstash storage. |
 | **Privacy page** | "How your photo is used" explains all of the above in plain words. |
 
 ### For the media team (team login)
@@ -37,7 +41,7 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 | **Make reel** | A ~15 s vertical video (1080×1920, MP4 in Safari/Chrome) of a person's best photos with the event's title and end cards. |
 | **Hide from public** | On a person: keep them out of public search (for children, or anyone who asks). |
 | **Dashboard** | Scans per day, how many found their photos, downloads, cards, shares, most downloaded photos, most wanted people, the Notify-me list (with "Send on WhatsApp"), and the hidden list (with Undo). |
-| **Studio** (studio computer) | Drive folders, sync, event name, site address, photographer credit per folder, schedule, "keep children out of public search", and **Publish now**. |
+| **Studio** (studio computer) | Drive folders, sync, event name, event page (about + links), site address, photographer credit per folder, schedule, "keep children out of public search", and **Publish now**. |
 
 Children: faces the age model reads as under 13 are left out of public search. It reads 10–13 year olds as older, so for those use **Hide from public** on the person.
 

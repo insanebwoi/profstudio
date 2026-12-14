@@ -194,7 +194,7 @@ def status(req: Request):
            "faces": len(index), "settings": SET.public_settings(store), "tags": TAG_NAMES,
            "tag_words": [t[1] for t in TAGS],
            # notify-me, hide-me and the usage dashboard need the website's storage (Vercel)
-           "features": {"share": True, "notify": False, "hide": False, "stats": False}}
+           "features": {"share": True, "notify": False, "hide": False, "stats": False, "feedback": False}}
     c = store.one("SELECT COUNT(*) n, SUM(status IN ('done','redo')) done, SUM(status='error') err, "
                   "SUM(status IN ('pending','redo')) pend FROM photos")
     out["indexed"] = c["done"] or 0
@@ -354,6 +354,8 @@ class SettingsIn(BaseModel):
     schedule: str | None = None
     site_url: str | None = None
     hide_minors: bool | None = None
+    links: dict[str, str] | None = None
+    about: str | None = None
 
 
 @app.post("/api/settings")
@@ -373,7 +375,41 @@ def settings(body: SettingsIn, req: Request):
         store.set("site_url", body.site_url.strip()[:200])
     if body.hide_minors is not None:
         store.set("hide_minors", "1" if body.hide_minors else "0")
+    if body.links is not None:
+        import json
+        store.set("links", json.dumps({k: v.strip()[:300] for k, v in body.links.items()
+                                        if k in SET.LINK_KEYS and v.strip().startswith(("https://", "http://"))}))
+    if body.about is not None:
+        store.set("about", body.about.strip()[:1500])
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- highlights (public album the team picks)
+@app.get("/api/highlights")
+def get_highlights():
+    ids = SET.highlights(store)
+    meta = photo_rows(ids)
+    return {"items": public_items([meta[i] for i in ids if i in meta])}
+
+
+class HighlightIn(BaseModel):
+    id: int
+    on: bool
+
+
+@app.post("/api/highlights")
+def set_highlight(body: HighlightIn, req: Request):
+    need_team(req)
+    import json
+    ids = [i for i in SET.highlights(store) if i != body.id]
+    if body.on:
+        if len(ids) >= SET.HIGHLIGHTS_MAX:
+            raise HTTPException(400, f"Highlights hold up to {SET.HIGHLIGHTS_MAX} photos.")
+        if not store.one("SELECT 1 FROM photos WHERE id=?", (body.id,)):
+            raise HTTPException(404)
+        ids.insert(0, body.id)
+    store.set("highlights", json.dumps(ids))
+    return {"ok": True, "ids": ids}
 
 
 # ---------------------------------------------------------------- gallery (team)

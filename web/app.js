@@ -225,7 +225,7 @@
   }
 
   // ------------------------------------------------------------ routing
-  const views = ['photos', 'people', 'person', 'findme', 'shared', 'dashboard', 'studio'];
+  const views = ['photos', 'people', 'person', 'findme', 'highlights', 'programme', 'shared', 'dashboard', 'studio'];
   const teamViews = new Set(['photos', 'people', 'person', 'dashboard']);
   function route() {
     const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
@@ -261,6 +261,8 @@
     if (tab === 'person') loadPerson(+arg);
     if (tab === 'studio') renderStudio();
     if (tab === 'dashboard') loadDashboard();
+    if (tab === 'highlights' && !same) loadHighlights();
+    if (tab === 'programme') renderProgramme();
     if (tab === 'shared' && !same) loadShared(arg);
     if (tab === 'findme') setTimeout(() => FaceScan.init().catch(() => {}), 600);   // warm up the scanner
   }
@@ -444,6 +446,7 @@
       photo.credit ? `Photo: ${photo.credit}` : null].filter(Boolean).join(' · ');
     const drive = $('#vDrive');
     drive.hidden = !photo.link; if (photo.link) drive.href = photo.link;
+    paintStar();
     const tags = $('#vTags');
     (photo.tags || []).forEach((i) => tags.append(h('span', { class: 'vt' }, tagName(i))));
     if (photo.grp) tags.append(h('span', { class: 'vt q' }, photo.best ? '★ Best of similar shots' : 'Has a sharper near-copy'));
@@ -869,30 +872,44 @@
     } catch (err) { $('#hideMsg').textContent = err.message; }
   };
 
-  // "I was at" card
-  let cardCanvas = null;
+  // share images: post (4:5), status (9:16) and profile picture, from a photo or the visitor's own selfie
+  let cardCanvas = null, cardItem = null, cardReq = 0;
+  const cardFmt = () => localStorage.getItem('ps-cardfmt') || 'post';
+  async function drawCard(it) {
+    cardItem = it;
+    const req = ++cardReq;
+    $$('.cp', $('#cardPick')).forEach((x) => x.classList.toggle('on', x.dataset.id === String(it.id)));
+    $$('#cardFmt button').forEach((b) => b.classList.toggle('on', b.dataset.fmt === cardFmt()));
+    const prev = $('#cardPreview');
+    prev.innerHTML = '<span class="spinner"></span>';
+    prev.classList.toggle('round', cardFmt() === 'dp');
+    try {
+      const c = await Media.card(it, it.box, { event: eventName(), site: site(), top: t('i_was_at'), foot: t('find_yours'), format: cardFmt() });
+      if (req !== cardReq) return;
+      cardCanvas = c; prev.innerHTML = ''; prev.append(c);
+    } catch (e) { if (req === cardReq) prev.textContent = e.message; }
+  }
   async function openCard(items, first) {
     const pick = $('#cardPick');
     pick.innerHTML = '';
     $('#cardTitle').textContent = t('card_title', { event: eventName() });
     $('#cardModal').hidden = false;
     const choices = first ? [items.find((i) => i.id === first), ...bestFor(items.filter((i) => i.id !== first), 7)].filter(Boolean) : bestFor(items, 8);
-    const draw = async (it) => {
-      $$('.cp', pick).forEach((x) => x.classList.toggle('on', +x.dataset.id === it.id));
-      const prev = $('#cardPreview');
-      prev.innerHTML = '<span class="spinner"></span>';
-      try {
-        cardCanvas = await Media.card(it, it.box, { event: eventName(), site: site(), top: t('i_was_at'), foot: t('find_yours') });
-        prev.innerHTML = ''; prev.append(cardCanvas);
-      } catch (e) { prev.textContent = e.message; }
-    };
-    choices.forEach((it) => pick.append(h('button', { class: 'cp', 'data-id': it.id, onclick: () => draw(it) },
-      h('img', { src: thumb(it), alt: '', referrerpolicy: 'no-referrer' }))));
-    if (choices.length) draw(choices[0]);
+    // the selfie they just took can be used too (it never leaves the phone)
+    if (!first && S.selfie && S.me && S.tabShown === 'findme') {
+      choices.push({ id: 'selfie', src: S.selfie.canvas.toDataURL('image/jpeg', 0.92), box: S.me.box, mine: true });
+    }
+    choices.forEach((it) => pick.append(h('button', { class: `cp ${it.mine ? 'mine' : ''}`, 'data-id': it.id, title: it.mine ? t('my_selfie') : '', onclick: () => drawCard(it) },
+      h('img', { src: it.src || thumb(it), alt: '', referrerpolicy: 'no-referrer' }))));
+    if (choices.length) drawCard(choices[0]);
   }
+  $$('#cardFmt button').forEach((b) => b.addEventListener('click', () => {
+    localStorage.setItem('ps-cardfmt', b.dataset.fmt);
+    if (cardItem) drawCard(cardItem);
+  }));
   $('#cardBtn').onclick = () => openCard(S.findItems || []);
   async function cardBlob() { return cardCanvas && Media.toBlob(cardCanvas, 'image/jpeg', 0.92); }
-  const cardName = () => `${eventName().toLowerCase().replace(/\s+/g, '-')}-card.jpg`;
+  const cardName = () => `${eventName().toLowerCase().replace(/\s+/g, '-')}-${{ post: 'card', status: 'status', dp: 'profile' }[cardFmt()]}.jpg`;
   $('#cardSave').onclick = async () => { const b = await cardBlob(); if (b) { saveBlob(b, cardName()); hit('card'); } };
   $('#cardShare').onclick = async () => {
     const b = await cardBlob(); if (!b) return;
@@ -989,6 +1006,22 @@
       h('div', { class: 'meta' }, h('b', {}, `${plural(x.faces, 'face')} hidden`), h('span', {}, `${x.by === 'team' ? 'hidden by the team' : 'asked to be hidden'} · ${fmtLocal(x.created)}`)),
       h('button', { class: 'btn small ghost', onclick: async () => { if (confirm('Show this person in public search again?')) { await api(`api/hidden/${x.id}`, { method: 'DELETE' }); loadDashboard(); } } }, 'Undo'))));
     el.append(hp);
+    if (feat('feedback')) {
+      const fb = await api('api/feedback').catch(() => null);
+      if (fb && fb.enabled) {
+        const fp = h('div', { class: 'panel' }, h('h2', {}, 'Feedback'),
+          h('p', { class: 'sub' }, fb.count ? `${fb.avg.toFixed(1)} ★ average from ${plural(fb.count, 'rating')}` : 'No ratings yet.'));
+        if (fb.count) {
+          const mx = Math.max(1, ...fb.dist);
+          fp.append(h('div', { class: 'fb-dist' }, [5, 4, 3, 2, 1].map((n) => h('div', { class: 'fb-row' },
+            h('span', {}, `${n} ★`), h('div', { class: 'fb-bar' }, h('div', { style: `width:${(fb.dist[n - 1] / mx) * 100}%` })), h('span', {}, String(fb.dist[n - 1]))))));
+        }
+        fb.items.slice(0, 60).forEach((f) => fp.append(h('div', { class: 'sub-row' },
+          h('div', { class: 'meta' }, h('b', {}, `${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}  ${f.name || 'Anonymous'}`),
+            h('span', { class: 'fb-text' }, f.text)), h('span', { class: 'sub' }, fmtLocal(f.at)))));
+        el.append(fp);
+      }
+    }
   }
 
   // ------------------------------------------------------------ login
@@ -1010,6 +1043,7 @@
   $('#langBtn').onclick = () => {
     I18N.set(I18N.lang === 'ml' ? 'en' : 'ml');
     if (S.findItems) showFind(S.findItems);
+    if (S.tabShown === 'programme') renderProgramme();
   };
 
   // ------------------------------------------------------------ studio (studio computer only)
@@ -1057,6 +1091,11 @@
       const cbox = $('#credits'); cbox.innerHTML = '';
       top.forEach((f) => cbox.append(h('label', { class: 'credit' }, h('span', {}, f || 'Main folder'),
         h('input', { 'data-folder': f, value: cr[f] || '', placeholder: 'Photographer name' }))));
+      $('#aboutInput').value = set.about || '';
+      const lk = set.links || {};
+      const lbox = $('#linkInputs'); lbox.innerHTML = '';
+      LINKS.forEach(([k, label, ph]) => lbox.append(h('label', { class: 'credit' }, h('span', {}, label),
+        h('input', { 'data-link': k, value: lk[k] || '', placeholder: ph, type: 'url' }))));
     }
   }
   async function removeSource(s) {
@@ -1078,6 +1117,12 @@
   $('#eventForm').onsubmit = (e) => { e.preventDefault(); saveSetting({ event: $('#eventInput').value }); };
   $('#siteForm').onsubmit = (e) => { e.preventDefault(); saveSetting({ site_url: $('#siteInput').value }); };
   $('#minorsChk').onchange = (e) => saveSetting({ hide_minors: e.target.checked });
+  $('#eventPageForm').onsubmit = (e) => {
+    e.preventDefault();
+    const links = {};
+    $$('#linkInputs input').forEach((i) => { if (i.value.trim()) links[i.dataset.link] = i.value.trim(); });
+    saveSetting({ about: $('#aboutInput').value, links }, 'Event page saved');
+  };
   $('#scheduleForm').onsubmit = (e) => { e.preventDefault(); saveSetting({ schedule: $('#scheduleInput').value }, 'Schedule saved'); };
   $('#creditsForm').onsubmit = (e) => {
     e.preventDefault();
@@ -1123,6 +1168,7 @@
       const prev = S.status;
       S.status = st;
       applyAccess();
+      if (!prev && S.routed) route();        // the first answer came late (server was starting)
       const j = st.job;
       $('#jobPill').hidden = !j || j.state === 'idle';
       if (j) $('#jobText').textContent = j.state === 'indexing' && j.total ? `Analysing ${j.done}/${j.total}` : (j.phase || 'Syncing');
@@ -1157,11 +1203,97 @@
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEv = e; $('#installBtn').hidden = false; });
   $('#installBtn').onclick = async () => { if (!installEv) return; installEv.prompt(); await installEv.userChoice; installEv = null; $('#installBtn').hidden = true; };
 
+  // ------------------------------------------------------------ highlights (public album the team picks)
+  const hlSel = new Selection($('#hlGrid'), $('#hlBar'), () => S.hlItems || [], () => 'highlights');
+  async function loadHighlights() {
+    try {
+      const d = await api('api/highlights');
+      S.hlItems = d.items; S.hlIds = new Set(d.items.map((i) => i.id));
+    } catch (e) { S.hlItems = []; }
+    if (S.tabShown !== 'highlights') return;
+    S.simple = { tab: 'highlights', base: '#/highlights', items: S.hlItems };
+    $('#hlEmpty').hidden = !!S.hlItems.length;
+    hlSel.stop(); hlSel.renderBar('');
+    justify($('#hlGrid'), S.hlItems, { selection: hlSel, badge: false, onOpen: (it) => { V.lastPid = null; location.hash = `#/highlights?v=${it.id}`; } });
+  }
+  function paintStar() {
+    const on = !!(S.hlIds && V.photo && S.hlIds.has(V.photo.id));
+    $('#vStar').textContent = on ? '★ Highlight' : '☆ Highlight';
+    $('#vStar').classList.toggle('on', on);
+  }
+  $('#vStar').onclick = async () => {
+    if (!V.photo) return;
+    const on = !(S.hlIds && S.hlIds.has(V.photo.id));
+    try {
+      const d = await post('api/highlights', { id: V.photo.id, on });
+      S.hlIds = new Set(d.ids); paintStar();
+      toast(on ? 'Added to the public Highlights' : 'Removed from Highlights');
+    } catch (e) { toast(e.message); }
+  };
+
+  // ------------------------------------------------------------ programme (public)
+  const LINKS = [['instagram', 'Instagram', 'https://instagram.com/…'], ['youtube', 'YouTube', 'https://youtube.com/…'],
+    ['website', 'Website', 'https://…'], ['map', 'Location', 'https://maps.google.com/…'], ['whatsapp', 'WhatsApp channel', 'https://whatsapp.com/channel/…']];
+  // schedule times are the event's wall-clock times (India), stored as if UTC
+  const eventNow = () => Date.now() / 1000 + 5.5 * 3600;
+  const hm = (ts) => new Date(ts * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+  let progT;
+  function renderProgramme() {
+    clearTimeout(progT);
+    const set = settings(), sched = set.schedule || [], now = eventNow();
+    const list = $('#progList'); list.innerHTML = '';
+    const cur = sched.find((s) => now >= s.start && now < s.end);
+    const next = sched.find((s) => s.start > now);
+    const nc = $('#nowCard'); nc.innerHTML = '';
+    nc.hidden = !cur && !(next && next.start - now < 12 * 3600);
+    if (cur) nc.append(h('div', { class: 'now' }, h('span', { class: 'pill live' }, t('now_on')), h('b', {}, cur.title), h('span', {}, `${hm(cur.start)} – ${hm(cur.end)}`)));
+    if (next && next.start - now < 12 * 3600) nc.append(h('div', { class: 'now' }, h('span', { class: 'pill' }, t('up_next')), h('b', {}, next.title), h('span', {}, hm(next.start))));
+    if (!sched.length) list.append(h('div', { class: 'empty' }, t('no_programme')));
+    let day = null;
+    sched.forEach((s) => {
+      const d = new Date(s.start * 1000).toLocaleDateString(I18N.lang === 'ml' ? 'ml-IN' : [], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+      if (d !== day) { day = d; list.append(h('h3', { class: 'tl-head' }, d)); }
+      const state = now >= s.end ? 'past' : now >= s.start ? 'live' : '';
+      list.append(h('div', { class: `session ${state}` },
+        h('div', { class: 'time' }, hm(s.start), h('span', {}, hm(s.end))),
+        h('div', { class: 'title' }, s.title),
+        state === 'live' ? h('span', { class: 'pill live' }, t('now_on')) : state === 'past' ? h('span', { class: 'pill past' }, t('ended')) : null));
+    });
+    const about = $('#aboutCard');
+    about.hidden = !set.about;
+    about.innerHTML = '';
+    if (set.about) about.append(h('h2', {}, eventName()), h('p', { class: 'about-text' }, set.about));
+    const lk = set.links || {};
+    const lb = $('#links'); lb.innerHTML = '';
+    LINKS.forEach(([k]) => lk[k] && lb.append(h('a', { class: `btn ghost link-${k}`, href: lk[k], target: '_blank', rel: 'noopener' }, t(`link_${k}`))));
+    $('#linksCard').hidden = !lb.children.length;
+    $('#feedbackCard').hidden = !feat('feedback') || localStorage.getItem('ps-fb-sent') === '1';
+    if (sched.length) progT = setTimeout(() => S.tabShown === 'programme' && renderProgramme(), 60000);
+  }
+  let stars = 0;
+  for (let n = 1; n <= 5; n++) {
+    $('#stars').append(h('button', { type: 'button', 'data-n': n, 'aria-label': `${n}`, onclick: () => {
+      stars = n; $$('#stars button').forEach((b) => b.classList.toggle('on', +b.dataset.n <= n));
+    } }, '★'));
+  }
+  $('#feedbackCard').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!stars) { $('#fbMsg').textContent = t('pick_stars'); return; }
+    try {
+      await post('api/feedback', { rating: stars, text: $('#fbText').value, name: $('#fbName').value, lang: I18N.lang });
+      localStorage.setItem('ps-fb-sent', '1');
+      $('#feedbackCard').hidden = true;
+      toast(t('feedback_ok'), 4000);
+    } catch (err) { $('#fbMsg').textContent = err.message; }
+  };
+
   I18N.apply();
   renderSaved();
   window.addEventListener('hashchange', route);
   poll().then(() => {
+    S.routed = true;
     route();
+    if (team()) loadHighlights();          // so the viewer knows which photos are highlights
     if (!sessionStorage.getItem('ps-visit')) { sessionStorage.setItem('ps-visit', '1'); hit('visit'); }
   });
 })();

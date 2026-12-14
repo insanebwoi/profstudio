@@ -46,8 +46,34 @@ def parse_schedule(text: str) -> list[dict]:
     return sorted(out, key=lambda s: s["start"])
 
 
+LINK_KEYS = ("instagram", "youtube", "website", "map", "whatsapp")
+
+
+def links(store: Store) -> dict[str, str]:
+    """The event's own links shown on the public Programme page."""
+    try:
+        d = json.loads(store.get("links", "{}") or "{}")
+    except ValueError:
+        d = {}
+    return {k: d[k] for k in LINK_KEYS if d.get(k, "").startswith(("https://", "http://"))}
+
+
+def highlights(store: Store) -> list[int]:
+    """Photos the team picked for the public Highlights album (never the whole gallery)."""
+    try:
+        return [int(i) for i in json.loads(store.get("highlights", "[]") or "[]")][:HIGHLIGHTS_MAX]
+    except (ValueError, TypeError):
+        return []
+
+
+HIGHLIGHTS_MAX = 120
+
+
 def public_settings(store: Store) -> dict:
     return {
+        "links": links(store),
+        "about": store.get("about", "") or "",
+        "highlights": highlights(store),
         "credits": credits(store),
         "schedule": parse_schedule(store.get("schedule", "")),
         "schedule_text": store.get("schedule", "") or "",

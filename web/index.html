@@ -24,7 +24,9 @@
   <nav class="tabs" id="tabs">
     <a href="#/photos" data-tab="photos" class="team-only">Photos</a>
     <a href="#/people" data-tab="people" class="team-only">People</a>
-    <a href="#/findme" data-tab="findme" class="tab-cta team-only">Find me</a>
+    <a href="#/findme" data-tab="findme" class="tab-cta" data-i18n="tab_find">Find me</a>
+    <a href="#/highlights" data-tab="highlights" data-i18n="tab_highlights">Highlights</a>
+    <a href="#/programme" data-tab="programme" data-i18n="tab_programme">Programme</a>
     <a href="#/dashboard" data-tab="dashboard" class="team-only">Dashboard</a>
     <a href="#/studio" data-tab="studio" class="admin-only">Studio</a>
   </nav>
@@ -165,6 +167,41 @@
     <div class="empty" id="sharedEmpty" hidden></div>
   </section>
 
+  <!-- HIGHLIGHTS (public: the photos the media team picked) -->
+  <section class="view" id="view-highlights">
+    <div class="bar">
+      <div class="bar-left"><h1 class="h" data-i18n="highlights_title">Highlights</h1></div>
+      <div class="bar-right"><a class="btn small primary" href="#/findme" data-i18n="find_mine">Find my own photos</a></div>
+    </div>
+    <div class="hint" data-i18n="highlights_hint">Moments picked by the media team.</div>
+    <div class="results-bar" id="hlBar"></div>
+    <div class="justified" id="hlGrid"></div>
+    <div class="empty" id="hlEmpty" hidden data-i18n="highlights_empty">The media team will add highlights here soon.</div>
+  </section>
+
+  <!-- PROGRAMME (public) -->
+  <section class="view" id="view-programme">
+    <div class="programme">
+      <div class="prog-main">
+        <div class="bar"><div class="bar-left"><h1 class="h" data-i18n="programme">Programme</h1></div></div>
+        <div class="now-card" id="nowCard" hidden></div>
+        <div id="progList"></div>
+      </div>
+      <aside class="prog-side">
+        <div class="panel about" id="aboutCard" hidden></div>
+        <div class="panel" id="linksCard" hidden><h2 data-i18n="follow">Follow the event</h2><div class="links" id="links"></div></div>
+        <form class="panel feedback" id="feedbackCard" hidden>
+          <h2 data-i18n="feedback_title">How was the event?</h2>
+          <div class="stars" id="stars"></div>
+          <textarea id="fbText" rows="3" maxlength="600" data-i18n-ph="feedback_ph"></textarea>
+          <input id="fbName" maxlength="60" data-i18n-ph="your_name">
+          <div class="src-msg" id="fbMsg"></div>
+          <button class="btn primary" type="submit" data-i18n="send">Send</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
   <!-- DASHBOARD (team) -->
   <section class="view" id="view-dashboard">
     <div class="bar"><div class="bar-left"><h1 class="h">Dashboard</h1></div></div>
@@ -215,6 +252,15 @@
         <label class="check"><input type="checkbox" id="minorsChk"> Keep children out of public search</label>
       </div>
       <div class="panel">
+        <h2>Event page</h2>
+        <p class="sub">Shown to everyone on the public <b>Programme</b> page, next to the schedule.</p>
+        <form id="eventPageForm">
+          <textarea id="aboutInput" rows="4" maxlength="1500" placeholder="A few lines about the event: theme, venue, dates…"></textarea>
+          <div class="credits" id="linkInputs"></div>
+          <button class="btn ghost" type="submit">Save event page</button>
+        </form>
+      </div>
+      <div class="panel">
         <h2>Event name</h2>
         <form class="add-src" id="eventForm">
           <input id="eventInput" placeholder="Profcon" maxlength="80">
@@ -252,6 +298,7 @@
     </button>
     <div class="v-title"><b id="vName"></b><span id="vMeta"></span></div>
     <div class="v-actions">
+      <button class="btn small light team-only" id="vStar" title="Show this photo in the public Highlights">☆ Highlight</button>
       <a class="btn small light team-only" id="vDrive" target="_blank" rel="noopener">Open in Drive</a>
       <button class="btn small light" id="vCard" data-i18n="make_card">Make my card</button>
       <button class="btn small yellow" id="vDownload" data-i18n="download">Download</button>
@@ -345,6 +392,9 @@
   <div class="modal-card wide">
     <h2 id="cardTitle"></h2>
     <p class="sub" data-i18n="card_hint"></p>
+    <div class="seg light fmt" id="cardFmt">
+      <button data-fmt="post" data-i18n="fmt_post">Post</button><button data-fmt="status" data-i18n="fmt_status">Status</button><button data-fmt="dp" data-i18n="fmt_dp">Profile picture</button>
+    </div>
     <div class="card-pick" id="cardPick"></div>
     <div class="card-preview" id="cardPreview"><span class="spinner"></span></div>
     <div class="modal-row">
