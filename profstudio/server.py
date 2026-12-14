@@ -136,10 +136,25 @@ def pub(r) -> dict:
     if r["kind"] == "drive":
         d["u"] = f"https://lh3.googleusercontent.com/d/{r['key']}=s"
         d["o"] = f"https://lh3.googleusercontent.com/d/{r['key']}=s0"
-    else:
-        d["u"] = f"img/r/{r['id']}?s="
-        d["o"] = f"img/original/{r['id']}"
+    else:   # each image address carries its own key, so photo numbers can't be counted through
+        k = photo_key(r["id"])
+        d["u"] = f"img/r/{r['id']}?k={k}&s="
+        d["o"] = f"img/original/{r['id']}?k={k}"
     return d
+
+
+def photo_key(pid: int) -> str:
+    import hashlib
+    import hmac
+    return hmac.new(CREDS["secret"].encode(), f"img|{int(pid)}".encode(), hashlib.sha256).hexdigest()[:16]
+
+
+PUBLIC_MAX = 400       # a public answer (scan or share link) never holds more photos than this
+
+
+def public_items(items: list[dict]) -> list[dict]:
+    """What the public may see of a photo: no Drive link (that page could lead to the folder)."""
+    return [{k: v for k, v in it.items() if k != "link"} for it in items[:PUBLIC_MAX]]
 
 
 def with_photos(matches: list[dict]) -> list[dict]:
@@ -250,32 +265,31 @@ def scan(body: ScanIn):
         m = index.match(qs[0], level(body.lv), small=True, public=public)[:400]
     else:
         m = index.match_all(qs, level(body.lv), small=True, public=public)[:400]
-    items = with_photos(m)
+    items = public_items(with_photos(m))
     return {"matches": items, "share": share_link({"i": auth.pack_ids(i["id"] for i in items)}) if items else None}
 
 
 # ---------------------------------------------------------------- share links (no login needed to open)
 class ShareIn(BaseModel):
-    ids: list[int] | None = None
     person: int | None = None
     title: str | None = None
 
 
 @app.post("/api/share")
 def make_share(body: ShareIn, req: Request):
+    """Share links are only ever for one person's photos: the whole gallery is never public."""
     need_team(req)
-    if body.person is not None:
-        p = store.one("SELECT name FROM persons WHERE id=?", (body.person,))
-        if not p:
-            raise HTTPException(404)
-        if p["name"]:      # a named person's page keeps up with new photos
-            return {"token": share_link({"n": p["name"], "t": body.title or p["name"]})}
-        ids = [r["photo_id"] for r in store.q("SELECT DISTINCT photo_id FROM faces WHERE person_id=?", (body.person,))]
-    else:
-        ids = body.ids or []
+    if body.person is None:
+        raise HTTPException(400, "Share links are only for one person's photos.")
+    p = store.one("SELECT name FROM persons WHERE id=?", (body.person,))
+    if not p:
+        raise HTTPException(404)
+    if p["name"]:      # a named person's page keeps up with new photos
+        return {"token": share_link({"n": p["name"], "t": body.title or p["name"]})}
+    ids = [r["photo_id"] for r in store.q("SELECT DISTINCT photo_id FROM faces WHERE person_id=?", (body.person,))]
     if not ids:
         raise HTTPException(400, "No photos to share.")
-    return {"token": share_link({"i": auth.pack_ids(ids[:2000]), "t": (body.title or "")[:80]})}
+    return {"token": share_link({"i": auth.pack_ids(ids[:PUBLIC_MAX]), "t": (body.title or "")[:80]})}
 
 
 @app.get("/api/shared")
@@ -289,8 +303,9 @@ def shared(t: str):
         ids = [r["photo_id"] for r in rows]
     else:
         ids = auth.unpack_ids(obj.get("i", []))
+    ids = ids[:PUBLIC_MAX]
     meta = photo_rows(ids)
-    return {"title": obj.get("t") or "", "items": [meta[i] for i in ids if i in meta]}
+    return {"title": obj.get("t") or "", "items": public_items([meta[i] for i in ids if i in meta])}
 
 
 # ---------------------------------------------------------------- sources (studio computer only)
@@ -482,8 +497,15 @@ def name_person(pid: int, body: NameIn, req: Request):
 CACHE_HDR = {"Cache-Control": "public, max-age=604800"}
 
 
+def need_image_key(req: Request, pid: int, k: str | None):
+    import hmac
+    if not is_team(req) and not (k and hmac.compare_digest(k, photo_key(pid))):
+        raise HTTPException(403, "Not allowed.")
+
+
 @app.get("/img/r/{pid}")
-def img_resized(pid: int, s: int = 520):
+def img_resized(pid: int, req: Request, s: int = 520, k: str | None = None):
+    need_image_key(req, pid, k)
     p = indexer.thumb_path(pid) if s <= 520 else indexer.preview_path(pid)
     if not p.exists():
         p = indexer.preview_path(pid)
@@ -493,7 +515,8 @@ def img_resized(pid: int, s: int = 520):
 
 
 @app.get("/img/original/{pid}")
-def img_original(pid: int):
+def img_original(pid: int, req: Request, k: str | None = None):
+    need_image_key(req, pid, k)
     r = store.one("SELECT p.key, p.name, s.kind, s.ref FROM photos p JOIN sources s ON s.id=p.source_id "
                   "WHERE p.id=?", (pid,))
     if not r:

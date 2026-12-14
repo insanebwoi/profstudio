@@ -130,6 +130,9 @@ function pub(db, p) {
     tags: p.tags || [], grp: p.grp, best: p.best, blur: p.blur, q: p.q, credit: creditFor(db, p.folder),
     u: `https://lh3.googleusercontent.com/d/${p.key}=s`, o: `https://lh3.googleusercontent.com/d/${p.key}=s0` };
 }
+const PUBLIC_MAX = 400;                                  // a public answer never holds more photos than this
+// what the public may see of a photo: no Drive link (that page could lead to the folder)
+const publicItems = (items) => items.slice(0, PUBLIC_MAX).map(({ link, ...rest }) => rest);
 const withPhotos = (db, ms) => ms.filter((m) => db.photos.has(m.photo)).map((m) => ({ ...pub(db, db.photos.get(m.photo)), ...m }));
 const level = (db, lv) => db.idx.cfg.levels[lv] ?? db.idx.cfg.levels.balanced;
 function faceOut(db, i) {
@@ -343,7 +346,7 @@ module.exports = async (req, res) => {
       const qs = faceCodes(b);
       if (!qs) return send(res, 400, { detail: 'Bad face data.' });
       const ms = publicSearch(db, qs, b.lv, publicMask(db, await hiddenMask(db)));
-      const items = withPhotos(db, ms);
+      const items = publicItems(withPhotos(db, ms));
       await count({ scan: 1, [items.length ? 'found' : 'nomatch']: 1, ...(qs.length > 1 ? { friends: 1 } : {}) });
       return send(res, 200, { matches: items, share: a.secret && items.length ? signShare({ i: packIds(items.map((i) => i.id)) }, a.secret) : null });
     }
@@ -353,7 +356,7 @@ module.exports = async (req, res) => {
       let ms;
       if (obj.n) { const pid = db.byName.get(obj.n); ms = pid ? personPhotos(db, pid) : []; }
       else ms = unpackIds(obj.i).map((photo) => ({ photo }));
-      return send(res, 200, { title: obj.t || '', items: withPhotos(db, ms) });
+      return send(res, 200, { title: obj.t || '', items: publicItems(withPhotos(db, ms.slice(0, PUBLIC_MAX))) });
     }
     if (route === 'hit' && M === 'POST') {                // usage counters: downloads, cards, shares
       const b = await body(req);
@@ -453,14 +456,13 @@ module.exports = async (req, res) => {
     }
     if (route === 'share' && M === 'POST') {
       if (!a.secret) return send(res, 501, { detail: 'Set PROFSTUDIO_PASS first.' });
+      // share links are only ever for one person's photos: the whole gallery is never public
       const b = await body(req);
-      if (b.person != null) {
-        const p = db.idx.persons.find((x) => x.id === +b.person);
-        if (!p) return send(res, 404, { detail: 'Not found' });
-        if (p.name) return send(res, 200, { token: signShare({ n: p.name, t: b.title || p.name }, a.secret) });
-        b.ids = personPhotos(db, p.id).map((m) => m.photo);
-      }
-      const ids = (b.ids || []).map(Number).filter((i) => db.photos.has(i)).slice(0, 2000);
+      if (b.person == null) return send(res, 400, { detail: "Share links are only for one person's photos." });
+      const p = db.idx.persons.find((x) => x.id === +b.person);
+      if (!p) return send(res, 404, { detail: 'Not found' });
+      if (p.name) return send(res, 200, { token: signShare({ n: p.name, t: b.title || p.name }, a.secret) });
+      const ids = personPhotos(db, p.id).map((m) => m.photo).slice(0, PUBLIC_MAX);
       if (!ids.length) return send(res, 400, { detail: 'No photos to share.' });
       return send(res, 200, { token: signShare({ i: packIds(ids), t: String(b.title || '').slice(0, 80) }, a.secret) });
     }
