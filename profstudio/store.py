@@ -76,6 +76,12 @@ class Store:
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(faces)")}
         if "emb_s" not in cols:      # small-model embedding (what phones compute for Find me)
             self.db.execute("ALTER TABLE faces ADD COLUMN emb_s BLOB")
+        if "age" not in cols:        # estimated age (children are kept out of public search)
+            self.db.execute("ALTER TABLE faces ADD COLUMN age REAL")
+        pcols = {r[1] for r in self.db.execute("PRAGMA table_info(photos)")}
+        for col, typ in (("sharp", "REAL"), ("dhash", "TEXT"), ("tags", "TEXT")):
+            if col not in pcols:     # best shots (sharpness, near-copies) and word search
+                self.db.execute(f"ALTER TABLE photos ADD COLUMN {col} {typ}")
         self.lock = threading.RLock()
 
     def q(self, sql: str, args: tuple = ()) -> list[sqlite3.Row]:
@@ -119,17 +125,19 @@ class Store:
         with self.lock:
             self.db.execute("BEGIN")
             self.db.execute("DELETE FROM faces WHERE photo_id=?", (photo_id,))
-            for x1, y1, x2, y2, score, size, emb, emb_s in rows:
+            for x1, y1, x2, y2, score, size, emb, emb_s, *rest in rows:
+                age = rest[0] if rest else None
+                fid = rest[1] if len(rest) > 1 else None      # kept when the index is rebuilt from site-data
                 cur = self.db.execute(
-                    "INSERT INTO faces(photo_id,x1,y1,x2,y2,score,size,emb,emb_s) VALUES(?,?,?,?,?,?,?,?,?)",
-                    (photo_id, x1, y1, x2, y2, score, size, emb.astype(np.float32).tobytes(),
-                     None if emb_s is None else emb_s.astype(np.float32).tobytes()))
+                    "INSERT INTO faces(id,photo_id,x1,y1,x2,y2,score,size,emb,emb_s,age) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                    (fid, photo_id, x1, y1, x2, y2, score, size, emb.astype(np.float32).tobytes(),
+                     None if emb_s is None else emb_s.astype(np.float32).tobytes(), age))
                 ids.append(cur.lastrowid)
             self.db.execute("COMMIT")
         return ids
 
     def all_faces(self):
-        rows = self.q("SELECT f.id, f.photo_id, f.score, f.size, f.emb, f.emb_s FROM faces f "
+        rows = self.q("SELECT f.id, f.photo_id, f.score, f.size, f.emb, f.emb_s, f.age FROM faces f "
                       "JOIN photos p ON p.id=f.photo_id WHERE p.status IN ('done','redo') ORDER BY f.id")
         n = len(rows)
         ids = np.fromiter((r["id"] for r in rows), dtype=np.int64, count=n)
@@ -141,4 +149,5 @@ class Store:
         zero = bytes(512 * 4)
         emb_s = (np.frombuffer(b"".join(r["emb_s"] or zero for r in rows), dtype=np.float32).reshape(n, 512)
                  if n else np.zeros((0, 512), np.float32))
-        return ids, pids, score, size, emb, emb_s
+        age = np.fromiter((-1.0 if r["age"] is None else r["age"] for r in rows), dtype=np.float32, count=n)
+        return ids, pids, score, size, emb, emb_s, age

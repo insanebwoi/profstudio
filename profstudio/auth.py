@@ -92,3 +92,47 @@ def check_session(token: str | None, secret: str) -> str | None:
         return None
     user, exp = body.rsplit("|", 1)
     return user if int(exp) > time.time() else None
+
+
+# ---------------------------------------------------------------- share links
+def sign_share(obj: dict, secret: str) -> str:
+    """A link to a fixed set of photos (or a named person's photos) that needs no login.
+    Signed, so nobody can change it to see other photos."""
+    import json
+    body = json.dumps(obj, separators=(",", ":")).encode()
+    sig = hmac.new(secret.encode(), b"share|" + body, hashlib.sha256).digest()[:12]
+    return f"{_b64(body)}.{_b64(sig)}"
+
+
+def read_share(token: str, secret: str) -> dict | None:
+    import json
+    try:
+        b, s = token.split(".", 1)
+        body = _unb64(b)
+        good = hmac.new(secret.encode(), b"share|" + body, hashlib.sha256).digest()[:12]
+        if not hmac.compare_digest(good, _unb64(s)):
+            return None
+        return json.loads(body)
+    except Exception:
+        return None
+
+
+def pack_ids(ids) -> list[int]:
+    """Sorted photo ids as gaps (shorter links)."""
+    out, last = [], 0
+    for i in sorted(set(int(x) for x in ids)):
+        out.append(i - last)
+        last = i
+    return out
+
+
+def unpack_ids(gaps) -> list[int]:
+    out, last = [], 0
+    for g in gaps:
+        last += int(g)
+        out.append(last)
+    return out
+
+
+def _unb64(s: str) -> bytes:
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))

@@ -1,0 +1,50 @@
+# Every hour: if the Drive folders have new, changed or removed photos, analyse just those,
+# update site-data/ and push. Vercel then redeploys the site by itself.
+# A run with nothing new takes about 30 seconds. Run it by hand from the Actions tab too.
+name: Update photos from Drive
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-photos
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q httpx
+      - name: Anything new in Drive?
+        id: check
+        run: python -m profstudio.drivecheck site-data
+      - name: Cache models
+        if: steps.check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: models-v1-${{ hashFiles('scripts/get-models.sh') }}
+      - name: Analyse new photos
+        if: steps.check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          pip install -q -r requirements-ci.txt
+          bash scripts/get-models.sh
+          python -m profstudio.update --site site-data --db /tmp/profstudio.db
+      - name: Publish
+        if: steps.check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "ProfStudio bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site-data
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -q -m "Update photos from Drive ($(date -u '+%d %b %Y %H:%M') UTC)"
+          git pull -q --rebase
+          git push -q

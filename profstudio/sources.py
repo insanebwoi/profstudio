@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import os
 import re
+import calendar
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -148,7 +149,7 @@ class DriveSource:
                     t = (f.get("imageMediaMetadata") or {}).get("time")
                     if t:
                         try:
-                            taken = time.mktime(time.strptime(t, "%Y:%m:%d %H:%M:%S"))
+                            taken = calendar.timegm(time.strptime(t, "%Y:%m:%d %H:%M:%S"))
                         except ValueError:
                             pass
                     yield Item(key=f["id"], name=f["name"], folder=path,
@@ -219,6 +220,20 @@ class DriveSource:
 
     def original(self, key: str):
         return ("url", f"https://drive.usercontent.google.com/download?id={key}&export=download&confirm=t")
+
+    def exif_taken(self, key: str) -> float | None:
+        """Camera time from the start of the original file (only the first 128 KB is read)."""
+        try:
+            r = self.http.get(f"https://lh3.googleusercontent.com/d/{key}=s0", headers={"Range": "bytes=0-131071"})
+            if r.status_code not in (200, 206):
+                return None
+            from PIL import Image
+            import io
+            ex = Image.open(io.BytesIO(r.content)).getexif()
+            v = ex.get_ifd(0x8769).get(36867) or ex.get(306)
+            return calendar.timegm(time.strptime(str(v).strip()[:19], "%Y:%m:%d %H:%M:%S")) if v else None
+        except Exception:
+            return None
 
 
 def make_source(kind: str, ref: str):

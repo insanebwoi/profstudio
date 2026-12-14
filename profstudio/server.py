@@ -19,9 +19,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import auth
+from . import settings as SET
+from .export import photo_quality
 from .faces import FaceEngine
 from .indexer import Indexer
 from .search import LEVELS, MIN_SEARCH_SIZE, FaceIndex
+from .tags import TAG_NAMES, TAGS
 from .sources import DriveSource, LocalSource, SourceError, make_source
 from .store import Store
 
@@ -33,8 +36,14 @@ PORT = int(os.environ.get("PROFSTUDIO_PORT", "8765"))
 store = Store(DATA / "profstudio.db")
 engine = FaceEngine(MODELS)
 index = FaceIndex(store)
-indexer = Indexer(store, engine, index, DATA / "cache")
-ENGINE_VERSION = "3"   # bump when detection/embedding changes: every photo is analysed again
+try:
+    from .tags import ImageTagger
+    tagger = ImageTagger(ROOT / "models" / "clip")
+except Exception as e:      # word search is optional (models/clip from ./setup.sh)
+    print(f"Word tags off: {e}")
+    tagger = None
+indexer = Indexer(store, engine, index, DATA / "cache", tagger=tagger)
+ENGINE_VERSION = "5"   # bump when detection/embedding changes: every photo is analysed again
 if store.get("engine") != ENGINE_VERSION:
     store.x("UPDATE photos SET status='redo' WHERE status IN ('done','redo')")
     store.set("engine", ENGINE_VERSION)
@@ -43,6 +52,7 @@ if store.get("engine") != ENGINE_VERSION:
     store.x("UPDATE photos SET folder = (SELECT label FROM sources s WHERE s.id=photos.source_id) || "
             "CASE WHEN folder IS NULL OR folder='' THEN '' ELSE '/' || folder END "
             "WHERE folder IS NULL OR folder NOT LIKE (SELECT label FROM sources s WHERE s.id=photos.source_id) || '%'")
+    # v4/v5: ages, sharpness, near-copies and word tags are worked out for every photo
     shutil.rmtree(DATA / "cache" / "face", ignore_errors=True)
     for r in store.q("SELECT p.id FROM photos p JOIN sources s ON s.id=p.source_id WHERE s.kind='drive'"):
         indexer.thumb_path(r["id"]).unlink(missing_ok=True)
@@ -94,7 +104,7 @@ def photo_rows(ids) -> dict[int, dict]:
     out = {}
     for s in range(0, len(ids), 800):
         chunk = ids[s:s + 800]
-        rows = store.q("SELECT p.id,p.w,p.h,p.name,p.folder,p.link,p.taken,p.nfaces,p.key,s.kind FROM photos p "
+        rows = store.q(f"SELECT {PHOTO_COLS} FROM photos p "
                        "JOIN sources s ON s.id=p.source_id "
                        f"WHERE p.id IN ({','.join('?' * len(chunk))})", tuple(chunk))
         for r in rows:
@@ -102,10 +112,27 @@ def photo_rows(ids) -> dict[int, dict]:
     return out
 
 
+PHOTO_COLS = "p.id,p.w,p.h,p.name,p.folder,p.link,p.taken,p.nfaces,p.key,p.tags,s.kind"
+_Q = {"key": None, "map": {}, "credits": {}}
+
+
+def quality() -> dict:
+    """Best shots + credits, worked out again whenever the photos change."""
+    key = (store.one("SELECT COUNT(*) n, MAX(id) m FROM photos WHERE status IN ('done','redo')")["n"],
+           indexer.status.get("finished"), store.get("credits"))
+    if key != _Q["key"]:
+        _Q.update(key=key, map=photo_quality(store), credits=SET.credits(store))
+    return _Q
+
+
 def pub(r) -> dict:
     """`u` + a pixel size = an image URL. Drive photos load straight from Google's image
     host (nothing is stored here); local-folder photos come from this server."""
     d = {k: r[k] for k in ("id", "w", "h", "name", "folder", "link", "taken", "nfaces")}
+    q = quality()
+    d |= q["map"].get(r["id"], {"grp": 0, "best": 1, "blur": 0, "q": 50})
+    d["tags"] = [int(t) for t in (r["tags"] or "").split(",") if t != ""]
+    d["credit"] = SET.credit_for(r["folder"], q["credits"])
     if r["kind"] == "drive":
         d["u"] = f"https://lh3.googleusercontent.com/d/{r['key']}=s"
         d["o"] = f"https://lh3.googleusercontent.com/d/{r['key']}=s0"
@@ -117,7 +144,13 @@ def pub(r) -> dict:
 
 def with_photos(matches: list[dict]) -> list[dict]:
     meta = photo_rows(m["photo"] for m in matches)
-    return [{**meta[m["photo"]], **m} for m in matches if m["photo"] in meta]
+    fids = [m["face"] for m in matches if m.get("face")]
+    boxes = {}
+    for s in range(0, len(fids), 800):       # where the matched face is (for cards and reels)
+        chunk = fids[s:s + 800]
+        for r in store.q(f"SELECT id,x1,y1,x2,y2 FROM faces WHERE id IN ({','.join('?' * len(chunk))})", tuple(chunk)):
+            boxes[r["id"]] = [round(r["x1"], 4), round(r["y1"], 4), round(r["x2"], 4), round(r["y2"], 4)]
+    return [{**meta[m["photo"]], **m, "box": boxes.get(m.get("face"))} for m in matches if m["photo"] in meta]
 
 
 def face_out(r) -> dict:
@@ -143,7 +176,10 @@ def lan_ip() -> str:
 def status(req: Request):
     team, admin = is_team(req), is_admin(req)
     out = {"mode": "local", "team": team, "admin": admin, "event": store.get("event", "Profcon"),
-           "faces": len(index)}
+           "faces": len(index), "settings": SET.public_settings(store), "tags": TAG_NAMES,
+           "tag_words": [t[1] for t in TAGS],
+           # notify-me, hide-me and the usage dashboard need the website's storage (Vercel)
+           "features": {"share": True, "notify": False, "hide": False, "stats": False}}
     c = store.one("SELECT COUNT(*) n, SUM(status IN ('done','redo')) done, SUM(status='error') err, "
                   "SUM(status IN ('pending','redo')) pend FROM photos")
     out["indexed"] = c["done"] or 0
@@ -182,20 +218,79 @@ def logout(resp: Response):
 
 # ---------------------------------------------------------------- public face scan
 class ScanIn(BaseModel):
-    emb: list[float]
+    emb: list[float] | None = None
+    embs: list[list[float]] | None = None     # me + friends: photos with all of them
     lv: str = "balanced"
+
+
+def face_codes(body: ScanIn) -> list[np.ndarray]:
+    raw = body.embs or ([body.emb] if body.emb else [])
+    qs = []
+    for e in raw[:4]:
+        q = np.asarray(e, np.float32)
+        if q.shape != (512,) or not np.isfinite(q).all():
+            raise HTTPException(400, "Bad face data.")
+        qs.append(q / (np.linalg.norm(q) or 1))
+    if not qs:
+        raise HTTPException(400, "Bad face data.")
+    return qs
+
+
+def share_link(obj: dict) -> str:
+    return auth.sign_share(obj, CREDS["secret"])
 
 
 @app.post("/api/scan")
 def scan(body: ScanIn):
     """The phone finds the face and turns it into numbers (small model); only those
     512 numbers come here, never the selfie."""
-    q = np.asarray(body.emb, np.float32)
-    if q.shape != (512,) or not np.isfinite(q).all():
-        raise HTTPException(400, "Bad face data.")
-    q /= np.linalg.norm(q) or 1
-    m = index.match(q, level(body.lv), small=True)[:400]
-    return {"matches": with_photos(m)}
+    qs = face_codes(body)
+    public = store.get("hide_minors", "1") != "0"
+    if len(qs) == 1:
+        m = index.match(qs[0], level(body.lv), small=True, public=public)[:400]
+    else:
+        m = index.match_all(qs, level(body.lv), small=True, public=public)[:400]
+    items = with_photos(m)
+    return {"matches": items, "share": share_link({"i": auth.pack_ids(i["id"] for i in items)}) if items else None}
+
+
+# ---------------------------------------------------------------- share links (no login needed to open)
+class ShareIn(BaseModel):
+    ids: list[int] | None = None
+    person: int | None = None
+    title: str | None = None
+
+
+@app.post("/api/share")
+def make_share(body: ShareIn, req: Request):
+    need_team(req)
+    if body.person is not None:
+        p = store.one("SELECT name FROM persons WHERE id=?", (body.person,))
+        if not p:
+            raise HTTPException(404)
+        if p["name"]:      # a named person's page keeps up with new photos
+            return {"token": share_link({"n": p["name"], "t": body.title or p["name"]})}
+        ids = [r["photo_id"] for r in store.q("SELECT DISTINCT photo_id FROM faces WHERE person_id=?", (body.person,))]
+    else:
+        ids = body.ids or []
+    if not ids:
+        raise HTTPException(400, "No photos to share.")
+    return {"token": share_link({"i": auth.pack_ids(ids[:2000]), "t": (body.title or "")[:80]})}
+
+
+@app.get("/api/shared")
+def shared(t: str):
+    obj = auth.read_share(t, CREDS["secret"])
+    if not obj:
+        raise HTTPException(404, "This link is not valid.")
+    if "n" in obj:
+        rows = store.q("SELECT f.photo_id, MAX(f.score) s FROM faces f JOIN persons pe ON pe.id=f.person_id "
+                       "WHERE pe.name=? GROUP BY f.photo_id ORDER BY s DESC", (obj["n"],))
+        ids = [r["photo_id"] for r in rows]
+    else:
+        ids = auth.unpack_ids(obj.get("i", []))
+    meta = photo_rows(ids)
+    return {"title": obj.get("t") or "", "items": [meta[i] for i in ids if i in meta]}
 
 
 # ---------------------------------------------------------------- sources (studio computer only)
@@ -240,6 +335,10 @@ def sync(req: Request):
 class SettingsIn(BaseModel):
     auto_minutes: float | None = None
     event: str | None = None
+    credits: dict[str, str] | None = None
+    schedule: str | None = None
+    site_url: str | None = None
+    hide_minors: bool | None = None
 
 
 @app.post("/api/settings")
@@ -250,12 +349,21 @@ def settings(body: SettingsIn, req: Request):
         store.set("auto_minutes", indexer.auto_minutes)
     if body.event is not None:
         store.set("event", body.event.strip()[:80] or "Profcon")
+    if body.credits is not None:
+        import json
+        store.set("credits", json.dumps({k: v.strip()[:60] for k, v in body.credits.items() if v.strip()}))
+    if body.schedule is not None:
+        store.set("schedule", body.schedule[:5000])
+    if body.site_url is not None:
+        store.set("site_url", body.site_url.strip()[:200])
+    if body.hide_minors is not None:
+        store.set("hide_minors", "1" if body.hide_minors else "0")
     return {"ok": True}
 
 
 # ---------------------------------------------------------------- gallery (team)
 @app.get("/api/photos")
-def photos(req: Request, offset: int = 0, limit: int = Query(120, le=500), folder: str | None = None,
+def photos(req: Request, offset: int = 0, limit: int = Query(120, le=5000), folder: str | None = None,
            faces: str | None = None, sort: str = "taken"):
     need_team(req)
     where, args = ["p.status IN ('done','redo')"], []
@@ -270,7 +378,7 @@ def photos(req: Request, offset: int = 0, limit: int = Query(120, le=500), folde
              "added": "p.id DESC"}.get(sort, "p.id DESC")
     w = " AND ".join(where)
     total = store.one(f"SELECT COUNT(*) n FROM photos p WHERE {w}", tuple(args))["n"]
-    rows = store.q(f"SELECT p.id,p.w,p.h,p.name,p.folder,p.link,p.taken,p.nfaces,p.key,s.kind FROM photos p "
+    rows = store.q(f"SELECT {PHOTO_COLS} FROM photos p "
                    f"JOIN sources s ON s.id=p.source_id WHERE {w} ORDER BY {order} LIMIT ? OFFSET ?",
                    tuple(args) + (limit, offset))
     return {"total": total, "items": [pub(r) for r in rows]}
@@ -344,7 +452,7 @@ def person(pid: int, req: Request):
     p = store.one("SELECT * FROM persons WHERE id=?", (pid,))
     if not p:
         raise HTTPException(404)
-    rows = store.q("SELECT photo_id, MAX(score) s, id FROM faces WHERE person_id=? GROUP BY photo_id "
+    rows = store.q("SELECT photo_id, MAX(size) s, id FROM faces WHERE person_id=? GROUP BY photo_id "
                    "ORDER BY s DESC", (pid,))
     matches = [{"photo": r["photo_id"], "face": r["id"], "score": 1.0} for r in rows]
     return dict(p) | {"cover": cover_of(p["cover_face"]), "matches": with_photos(matches)}
@@ -394,6 +502,36 @@ def img_original(pid: int):
     if kind == "file" and Path(val).exists():
         return FileResponse(val, filename=r["name"])
     return RedirectResponse(val)
+
+
+PUBLISH = {"state": "idle", "log": "", "at": None}
+
+
+@app.post("/api/publish")
+def publish(req: Request):
+    """Studio computer only: export the index and push it to GitHub (Vercel then rebuilds the site)."""
+    need_admin(req)
+    import subprocess
+    import threading
+    if PUBLISH["state"] == "running":
+        raise HTTPException(409, "Already publishing.")
+    PUBLISH.update(state="running", log="")
+
+    def run():
+        try:
+            r = subprocess.run(["/bin/zsh", str(ROOT / "publish.sh")], cwd=ROOT, capture_output=True, text=True, timeout=600)
+            PUBLISH.update(state="done" if r.returncode == 0 else "error",
+                           log=(r.stdout + r.stderr).strip()[-600:], at=time.time())
+        except Exception as e:
+            PUBLISH.update(state="error", log=str(e), at=time.time())
+    threading.Thread(target=run, daemon=True).start()
+    return {"ok": True}
+
+
+@app.get("/api/publish")
+def publish_status(req: Request):
+    need_admin(req)
+    return PUBLISH
 
 
 @app.get("/api/qr.svg")

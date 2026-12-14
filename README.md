@@ -1,22 +1,45 @@
 # ProfStudio — Profcon's photo studio
 
-Put all event photos in a Google Drive folder. The **public link** is just a face scan: an attendee takes a selfie and gets only the photos they are in. The **team** logs in with a username + password to see every photo, **click any photo** to get every other photo of each person in it, and browse People.
+Put all event photos in a Google Drive folder. The **public link** is a face scan: an attendee takes a selfie and gets only the photos they are in. The **team** logs in with a username + password to see every photo, **click any photo** to get every other photo of each person in it, and browse People.
 
 - Photos are shown straight from Google Drive — nothing is copied or stored, on the Mac or on Vercel.
 - The selfie never leaves the phone: the face is found and turned into a face code in the browser (ONNX Runtime Web); only that code is sent to search.
-- "Download all" builds the zip in the browser from Drive originals.
+- Downloads, zips, frames, cards and reels are all made in the browser.
+- New photos added to Drive go live on the website by themselves every hour (GitHub Actions).
 
-## What it does
+## Features
+
+### For attendees (public link)
 
 | Feature | How it works |
 |---|---|
-| **Click a photo → matching photos** | Every face in the photo is detected; each face gets a chip with "in N photos". Click a face (or its box on the photo) to see all their photos. **Together** shows photos with all of them in one frame. |
-| **Find me** | Selfie or upload → every photo you're in. The selfie is not saved. |
-| **People** | Everyone found in 2+ photos, grouped automatically, most-photographed first. Name a person (e.g. a speaker) on the studio computer and the name sticks across re-syncs. |
-| **Strict / Balanced / Loose** | How sure a match must be. Balanced is the default; Loose also shows possible matches. |
-| **Live event mode** | Studio → "Check for new photos every 2 min": photographers keep uploading to Drive, new photos show up on their own. |
-| **Phones on the venue Wi-Fi** | The QR code (top-right button, or Studio) opens ProfStudio on any phone on the same network. Phones get the face scan; the team logs in for everything else. Only the studio computer can change folders or names. |
-| **Download** | Single photo, "Download all", or Select → Download as a zip of the original files (built in the browser). |
+| **Find me** | Selfie or upload → every photo you're in. Strict / Balanced / Loose sets how sure a match must be. |
+| **Me + my friends** | "+ Add a friend" (another selfie or photo), or one tap on a group selfie → only the photos with all of you together. |
+| **Download with frame** | Download one photo, Select, or Download all (zip). Tick **Add frame** to put a slim event strip (logo, event name, site, photographer credit) under each photo. Off by default, since Drive photos may already be framed. |
+| **Make my card** | A 4:5 "I was at …" card built around your face in your best photo. Share it straight to Instagram/WhatsApp from the phone, or save it. |
+| **Share link** | A private link to "my photos" (signed, so nobody can change it to see other photos). The phone also remembers it: **Open my saved photos**. |
+| **Notify me** | Leave a WhatsApp number or email (with consent). When new photos with you arrive, the team sees it on the Dashboard and sends you your link in one tap. |
+| **Hide me** | Keeps your face out of Find me for everyone, including you. |
+| **മലയാളം / English** | Every public screen in both languages (follows the phone's language, switch at the top). |
+| **Install as an app** | Add to home screen; opens instantly and keeps the face scanner's models offline. |
+| **Privacy page** | "How your photo is used" explains all of the above in plain words. |
+
+### For the media team (team login)
+
+| Feature | How it works |
+|---|---|
+| **Click a photo → matching photos** | Every face gets a chip with "in N photos". Click a face to see all their photos; **Together** shows photos with all of them. |
+| **Search by words** | Type *stage, award, audience, panel, prayer, food, group photo…* or tap a word chip. Each photo is tagged with CLIP when it is analysed. Also searches folder, file name and photographer. |
+| **Best shots** | Groups near-copies (bursts, the same pose twice) and keeps the sharpest; ★ marks the best of each set. Clearly blurry faces are flagged. |
+| **Timeline** | Photos grouped by day (or by session — see Schedule) in shooting order. |
+| **People** | Everyone found in 2+ photos. Name a person on the studio computer and the name sticks. Search by name. |
+| **Speaker pages** | On a person: **Share page** gives a public link to all their photos. For a named person the page keeps up with new photos. |
+| **Make reel** | A ~15 s vertical video (1080×1920, MP4 in Safari/Chrome) of a person's best photos with the event's title and end cards. |
+| **Hide from public** | On a person: keep them out of public search (for children, or anyone who asks). |
+| **Dashboard** | Scans per day, how many found their photos, downloads, cards, shares, most downloaded photos, most wanted people, the Notify-me list (with "Send on WhatsApp"), and the hidden list (with Undo). |
+| **Studio** (studio computer) | Drive folders, sync, event name, site address, photographer credit per folder, schedule, "keep children out of public search", and **Publish now**. |
+
+Children: faces the age model reads as under 13 are left out of public search. It reads 10–13 year olds as older, so for those use **Hide from public** on the person.
 
 ## Setup (once)
 
@@ -24,7 +47,7 @@ Put all event photos in a Google Drive folder. The **public link** is just a fac
 ./setup.sh
 ```
 
-This makes the Python environment and downloads the face models (`models/buffalo_l` ~190 MB for the studio, `models/buffalo_s` ~16 MB that phones load).
+This makes the Python environment and downloads the models into `models/`: face finder + face codes + age (`buffalo_l`), the small face model phones load (`buffalo_s`), and CLIP for word search (`clip`).
 
 ## Run
 
@@ -32,52 +55,47 @@ This makes the Python environment and downloads the face models (`models/buffalo
 ./run.sh
 ```
 
-Then open http://localhost:8765 → **Studio** → paste the Drive folder link → **Add**. Subfolders (Day 1, Day 2, Stage, …) become filter chips on the Photos page.
+Open http://localhost:8765 → **Studio** → paste the Drive folder link → **Add**. Subfolders (Day 1, Day 2, …) become filter chips.
 
-**The Drive folder must be shared as "Anyone with the link → Viewer".** No Google login or API key is needed.
-For very large folders (thousands of photos), a free Google API key with the Drive API enabled makes listing faster and more reliable — put it in a `.env` file next to `run.sh`:
+**The Drive folder must be shared as "Anyone with the link → Viewer".** No Google login is needed. For very large folders a free Google API key (Drive API) makes listing faster — put `GOOGLE_API_KEY=…` in `.env` (and as a GitHub Actions secret for the hourly update).
 
-```
-GOOGLE_API_KEY=your-key
-```
+## The website (Vercel, from GitHub)
 
-A folder on this computer (for example a photographer's card dump) also works: paste its path instead of a link.
+The Vercel project is connected to this GitHub repo; every push redeploys.
 
-## Team login
+**Vercel → Project → Settings → Environment Variables**
 
-The website's team login comes from Vercel → Project → Settings → Environment Variables:
-`PROFSTUDIO_USER` (default `profcon`), `PROFSTUDIO_PASS`, and optionally `PROFSTUDIO_SECRET` (any long random text; changing it logs everyone out). Until `PROFSTUDIO_PASS` is set, only the public face scan works.
-The studio Mac uses its own `.env` (created on first start) for phones on the venue Wi-Fi; the Mac itself is always logged in.
+| Variable | |
+|---|---|
+| `PROFSTUDIO_PASS` | Team password. Until it is set only the public scan works (and share links are off). |
+| `PROFSTUDIO_USER` | Team username (default `profcon`). |
+| `PROFSTUDIO_SECRET` | Optional: any long random text; signs logins and share links. Changing it logs everyone out and breaks old links. |
 
-## Publish the website (Vercel, from GitHub)
+**Vercel → Project → Storage → Create → Upstash Redis** (free tier) and connect it to the project, then redeploy. This turns on **Notify me**, **Hide me**, **Hide from public** and the **Dashboard**, and makes scan limits per phone exact. It sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` by itself.
 
-The Vercel project is connected to this GitHub repo; every push redeploys. After new photos are analysed:
+### Keeping it up to date
 
-```bash
-./publish.sh
-```
+- **By itself:** `.github/workflows/update-photos.yml` checks the Drive folders every hour (about 30 s when nothing is new). When photos are added, changed or removed it analyses only those on GitHub's computers, updates `site-data/` and pushes; Vercel redeploys. Run it any time from GitHub → Actions → *Update photos from Drive* → Run workflow.
+- **From the studio Mac:** Studio → **Publish now**, or `./publish.sh`. Use this after naming people or changing credits, schedule or settings.
 
-It exports the face index into `site-data/` (photo list + face codes, no photos, no passwords), commits and pushes. `site-data/` is bundled only with the API function and is never served as a public file.
-
-## Speed
-
-On an M1 MacBook, about 0.6 s per photo (download + detect + recognise). 1,000 photos ≈ 10 minutes, once; after that only new photos are analysed. Photos become searchable while the rest are still being processed.
+`site-data/` holds the photo list and face codes (no photos, no passwords). It is bundled only with the API function and is never served as a public file. It also holds everything the hourly update needs to carry on from where the Mac left off.
 
 ## How it works
 
-- `profstudio/faces.py` — SCRFD face detector (two passes, so both crowd faces and close-up selfies are found) + ArcFace recognition, on ONNX Runtime (CoreML on Apple Silicon).
-- `profstudio/sources.py` — local folders and public Google Drive folders (Drive API with a key, or Drive's public folder page without one). Photos are fetched at 2048 px for analysis; originals are fetched only for downloads.
-- `profstudio/indexer.py` — background sync: finds new / changed / deleted photos, analyses each in memory, stores two face codes per face (accurate ArcFace r50 + the small MobileFaceNet that phones run).
-- `profstudio/search.py` — matching (cosine similarity with query expansion, so the same person is found at harder angles and in bad light) and grouping faces into people.
-- `profstudio/server.py` — studio server (FastAPI); `profstudio/auth.py` — team login; `profstudio/export.py` — index export for the website.
-- `web/` — the app (plain HTML/CSS/JS, Profcon colours, Cooper Hewitt); `web/scan.js` — on-device face scan; `web/zip.js` — in-browser zip.
-- `cloud/` — the Vercel API (one Node function) + config; `deploy.sh` assembles and deploys it.
-- The database and face codes live in `data/` (Drive photos are not stored). Delete that folder to start over.
+- `profstudio/faces.py` — SCRFD face detector (two passes, so both crowd faces and close-ups are found), ArcFace face codes, age estimate; ONNX Runtime (CoreML on Apple Silicon).
+- `profstudio/tags.py` — word tags with CLIP (`python -m profstudio.tags build` rebuilds the word codes after editing the list).
+- `profstudio/quality.py` — sharpness and near-copy detection for Best shots.
+- `profstudio/sources.py` — local folders and public Google Drive folders. Camera times are read from the first 128 KB of each original.
+- `profstudio/indexer.py` — background sync: finds new / changed / deleted photos and analyses each in memory.
+- `profstudio/search.py` — matching (cosine similarity with query expansion) and grouping faces into people.
+- `profstudio/server.py` — studio server; `auth.py` — team login and signed share links; `settings.py` — credits, schedule; `export.py` — the website's index; `update.py` + `drivecheck.py` — the hourly update.
+- `api/index.js` — the website's API (one Vercel function): scan, share links, team pages, Notify me, Hide me, stats, rate limits.
+- `web/` — the app (plain HTML/CSS/JS): `scan.js` on-device face scan, `media.js` frames / cards / reels, `i18n.js` English + Malayalam, `zip.js` in-browser zip, `sw.js` offline app.
 
 ## Privacy
 
-Selfies never leave the phone. The face index (codes, not photos) lives in `data/` on the studio Mac and inside the website's API function; public visitors can only get back photos that match their own face.
+Selfies never leave the phone. Nothing about a visitor is stored unless they choose **Notify me** (face code + contact, kept up to 90 days; remove from the Dashboard) or **Hide me** (face code only). Public visitors can only get back photos that match their own face, or a set someone shared with them by a signed link.
 
 ## Licence note
 
-The face models are InsightFace's `buffalo_l` and `buffalo_s` packs, released for **non-commercial research use**. That fits a non-profit student conference's own photo studio; if ProfStudio is ever sold or used commercially, swap in a commercially licensed model.
+The face models are InsightFace's `buffalo_l` and `buffalo_s` packs, released for **non-commercial research use**. That fits a non-profit student conference's own photo studio; if ProfStudio is ever sold or used commercially, swap in a commercially licensed model. CLIP (OpenAI, via Xenova's ONNX export) is MIT-licensed.

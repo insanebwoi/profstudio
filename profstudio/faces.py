@@ -25,6 +25,7 @@ class Face:
     score: float
     embedding: np.ndarray | None = None  # 512, L2-normalised (ArcFace r50, accurate)
     embedding_s: np.ndarray | None = None  # 512, L2-normalised (MobileFaceNet, same model the phone runs)
+    age: float | None = None               # estimated age (used to keep children out of public search)
 
     @property
     def size(self) -> float:
@@ -95,6 +96,10 @@ class FaceEngine:
         small = model_dir.parent / "buffalo_s" / "w600k_mbf.onnx"
         self.rec_s = (ort.InferenceSession(str(small), opts, providers=["CPUExecutionProvider"])
                       if small.exists() else None)       # small + fast; CoreML fails on this model
+        # optional: age estimate (InsightFace genderage), so children can be kept out of public search
+        ga = model_dir / "genderage.onnx"
+        self.age_sess = (ort.InferenceSession(str(ga), opts, providers=["CPUExecutionProvider"])
+                         if ga.exists() else None)
         self.det_input = self.det.get_inputs()[0].name
         self.rec_input = self.rec.get_inputs()[0].name
         self.det_size = det_size
@@ -210,7 +215,26 @@ class FaceEngine:
             for f, e in zip(faces, self._rec(self.rec_s, crops)):
                 f.embedding_s = e
 
+    def ages(self, img_bgr: np.ndarray, faces: list[Face]) -> None:
+        """Same crop as InsightFace's attribute model: the face box x1.5, centred, 96 px."""
+        if self.age_sess is None or not faces:
+            return
+        crops = []
+        for f in faces:
+            x1, y1, x2, y2 = f.box
+            s = 96 / (max(x2 - x1, y2 - y1) * 1.5)
+            cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+            M = np.array([[s, 0, 48 - cx * s], [0, s, 48 - cy * s]], np.float32)
+            crops.append(cv2.warpAffine(img_bgr, M, (96, 96), borderValue=0.0))
+        blob = cv2.dnn.blobFromImages(crops, 1.0, (96, 96), (0, 0, 0), swapRB=True)
+        name = self.age_sess.get_inputs()[0].name
+        with self._lock:
+            out = self.age_sess.run(None, {name: blob})[0]
+        for f, o in zip(faces, out):
+            f.age = float(o[2] * 100)
+
     def analyse(self, img_bgr: np.ndarray, min_size: float = 20) -> list[Face]:
         faces = [f for f in self.detect(img_bgr) if f.size >= min_size]
         self.embed(img_bgr, faces)
+        self.ages(img_bgr, faces)
         return faces

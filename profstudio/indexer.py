@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import shutil
 import threading
+import calendar
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .faces import FaceEngine
+from .quality import dhash, sharpness
 from .search import FaceIndex
 from .sources import SourceError, make_source
 from .store import Store
@@ -33,15 +35,17 @@ def exif_time(img: Image.Image) -> float | None:
         ex = img.getexif()
         v = ex.get_ifd(0x8769).get(36867) or ex.get(306)
         if v:
-            return time.mktime(time.strptime(str(v).strip()[:19], "%Y:%m:%d %H:%M:%S"))
+            return calendar.timegm(time.strptime(str(v).strip()[:19], "%Y:%m:%d %H:%M:%S"))
     except Exception:
         pass
     return None
 
 
 class Indexer:
-    def __init__(self, store: Store, engine: FaceEngine, index: FaceIndex, cache: Path):
+    def __init__(self, store: Store, engine: FaceEngine, index: FaceIndex, cache: Path, tagger=None,
+                 auto: bool = True):
         self.store, self.engine, self.index = store, engine, index
+        self.tagger = tagger          # optional: word tags (stage, crowd, …) for search
         self.cache = Path(cache)
         for d in ("thumb", "preview"):
             (self.cache / d).mkdir(parents=True, exist_ok=True)
@@ -52,7 +56,8 @@ class Indexer:
         self._thread: threading.Thread | None = None
         self._stop = False
         self.auto_minutes = float(store.get("auto_minutes", 0) or 0)
-        threading.Thread(target=self._auto_loop, daemon=True).start()
+        if auto:
+            threading.Thread(target=self._auto_loop, daemon=True).start()
 
     # ------------------------------------------------------------ paths
     def thumb_path(self, pid): return self.cache / "thumb" / f"{pid}.jpg"
@@ -111,7 +116,11 @@ class Indexer:
                 if key not in sources:
                     sources[key] = make_source(*key)
                 try:
-                    return row, sources[key].fetch(row["key"]), None
+                    src = sources[key]
+                    data = src.fetch(row["key"])
+                    # Drive's resized copies have no camera time: read it from the original's header
+                    taken = src.exif_taken(row["key"]) if hasattr(src, "exif_taken") else None
+                    return row, (data, taken), None
                 except Exception as e:
                     return row, None, e
 
@@ -121,7 +130,7 @@ class Indexer:
                     self._set(current=row["name"])
                     if err is None:
                         try:
-                            self._process(row["id"], data, keep=row["kind"] == "local")
+                            self._process(row["id"], data[0], keep=row["kind"] == "local", taken=data[1])
                         except Exception as e:
                             err = e
                     if err is not None:
@@ -187,12 +196,12 @@ class Indexer:
         self.index.cluster()
 
     # ------------------------------------------------------------ one photo
-    def _process(self, pid: int, data: bytes, keep: bool):
+    def _process(self, pid: int, data: bytes, keep: bool, taken: float | None = None):
         """Find faces in one photo. Drive photos are analysed in memory and never stored:
         the studio shows them straight from Drive. Only photos from a folder on this
         computer keep a preview + thumbnail here (a browser can't open local files)."""
         img = Image.open(io.BytesIO(data))
-        taken = exif_time(img)
+        taken = exif_time(img) or taken
         img = ImageOps.exif_transpose(img).convert("RGB")
         W, H = img.size
         prev = img
@@ -209,10 +218,17 @@ class Indexer:
         faces = self.engine.analyse(bgr)
         pw, ph = prev.size
         rows = [(float(f.box[0] / pw), float(f.box[1] / ph), float(f.box[2] / pw), float(f.box[3] / ph),
-                 f.score, f.size, f.embedding, f.embedding_s) for f in faces if f.embedding is not None]
+                 f.score, f.size, f.embedding, f.embedding_s, f.age) for f in faces if f.embedding is not None]
+        sharp = sharpness(bgr, [f.box for f in faces if f.score >= 0.6])
+        tags = None
+        if self.tagger is not None:
+            try:
+                tags = ",".join(str(t) for t in self.tagger.tags(prev))
+            except Exception:
+                traceback.print_exc()
         ids = self.store.add_faces(pid, rows)
-        self.store.x("UPDATE photos SET status='done', error=NULL, w=?, h=?, nfaces=?, "
-                     "taken=COALESCE(taken, ?) WHERE id=?", (W, H, len(ids), taken, pid))
+        self.store.x("UPDATE photos SET status='done', error=NULL, w=?, h=?, nfaces=?, sharp=?, dhash=?, tags=?, "
+                     "taken=COALESCE(taken, ?) WHERE id=?", (W, H, len(ids), sharp, dhash(bgr), tags, taken, pid))
 
     # ------------------------------------------------------------ selfies
     def analyse_upload(self, data: bytes):

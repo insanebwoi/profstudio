@@ -6,3 +6,7 @@ profstudio
 requirements.txt
 run.sh
 setup.sh
+requirements-ci.txt
+scripts
+.github
+publish.sh

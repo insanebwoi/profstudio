@@ -15,6 +15,8 @@ CLUSTER_SIZE = 40
 CLUSTER_SCORE = 0.65
 SMALL_ANCHOR = 0.50       # small-model score that counts as a sure match (calibrated on event photos)
 SMALL_SHIFT = 0.0         # small-model score minus this ≈ accurate-model score
+MINOR_AGE = 13            # faces that clearly look like young children never show up in public search
+                          # (the age model reads 10-13 year olds as older: hide those with Hide from public)
 
 
 class FaceIndex:
@@ -24,10 +26,11 @@ class FaceIndex:
         self.reload()
 
     def reload(self) -> None:
-        ids, pids, score, size, emb, emb_s = self.store.all_faces()
+        ids, pids, score, size, emb, emb_s, age = self.store.all_faces()
         with self.lock:
             self.ids, self.pids, self.score, self.size, self.emb = ids, pids, score, size, emb
             self.emb_s = emb_s
+            self.minor = (age >= 0) & (age < MINOR_AGE)
             self.row = {int(f): i for i, f in enumerate(ids)}
             self.usable = (size >= MIN_SEARCH_SIZE) & (score >= 0.5)
             # small or uncertain faces must clear a higher bar
@@ -72,13 +75,15 @@ class FaceIndex:
         return out
 
     def match(self, q: np.ndarray, threshold: float, exclude_photo: int | None = None,
-              exclude_face: int | None = None, small: bool = False) -> list[dict]:
-        """Best-matching face per photo, strongest first."""
+              exclude_face: int | None = None, small: bool = False, public: bool = False) -> list[dict]:
+        """Best-matching face per photo, strongest first. `public` leaves out children."""
         with self.lock:
             if not len(self.ids):
                 return []
             s = self.scores_small(q) if small else self.scores(q)
             ok = self.usable & (s >= threshold + self.penalty)
+            if public:
+                ok &= ~self.minor
             if exclude_face is not None and int(exclude_face) in self.row:
                 ok[self.row[int(exclude_face)]] = False
             idx = np.where(ok)[0]
@@ -92,12 +97,13 @@ class FaceIndex:
                 out.append({"photo": p, "face": int(self.ids[i]), "score": round(float(s[i]), 3)})
             return out
 
-    def match_all(self, qs: list[np.ndarray], threshold: float, exclude_photo: int | None = None) -> list[dict]:
+    def match_all(self, qs: list[np.ndarray], threshold: float, exclude_photo: int | None = None,
+                  small: bool = False, public: bool = False) -> list[dict]:
         """Photos in which every one of the query faces appears (people together)."""
         sets = []
         best: dict[int, float] = {}
         for q in qs:
-            m = self.match(q, threshold, exclude_photo)
+            m = self.match(q, threshold, exclude_photo, small=small, public=public)
             sets.append({r["photo"] for r in m})
             for r in m:
                 best[r["photo"]] = min(best.get(r["photo"], 1.0), r["score"])

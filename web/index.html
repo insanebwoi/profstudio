@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ProfStudio · Find your Profcon photos</title>
-<meta name="description" content="Take a selfie and find every Profcon photo you are in.">
+<title>ProfStudio · Find your photos</title>
+<meta name="description" content="Take a selfie and find every event photo you are in.">
 <meta name="theme-color" content="#006838">
 <link rel="icon" href="img/mark.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ProfStudio">
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -21,16 +25,19 @@
     <a href="#/photos" data-tab="photos" class="team-only">Photos</a>
     <a href="#/people" data-tab="people" class="team-only">People</a>
     <a href="#/findme" data-tab="findme" class="tab-cta team-only">Find me</a>
+    <a href="#/dashboard" data-tab="dashboard" class="team-only">Dashboard</a>
     <a href="#/studio" data-tab="studio" class="admin-only">Studio</a>
   </nav>
   <div class="top-right">
     <button class="job" id="jobPill" hidden>
       <span class="spinner"></span><span id="jobText">Indexing</span>
     </button>
+    <button class="btn small ghost" id="installBtn" hidden data-i18n="install">Install app</button>
+    <button class="btn small ghost public-only lang-btn" id="langBtn" data-i18n="lang_switch">മലയാളം</button>
     <button class="icon-btn admin-only" id="shareBtn" title="Open on phones">
       <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" fill="currentColor"/></svg>
     </button>
-    <button class="btn small ghost public-only" id="loginBtn">Team login</button>
+    <button class="btn small ghost public-only" id="loginBtn" data-i18n="login">Team login</button>
     <button class="btn small ghost team-only logout-only" id="logoutBtn" hidden>Log out</button>
   </div>
 </header>
@@ -44,16 +51,23 @@
         <div class="chips" id="folderChips"></div>
       </div>
       <div class="bar-right">
+        <input class="search" id="photoSearch" type="search" placeholder="Search: stage, award, crowd…" autocomplete="off">
         <select id="facesFilter" class="select" aria-label="Filter">
           <option value="">All photos</option>
           <option value="with">With people</option>
           <option value="group">Group photos</option>
         </select>
+        <select id="sortSel" class="select" aria-label="Order">
+          <option value="new">Newest first</option>
+          <option value="timeline">Timeline</option>
+        </select>
+        <button class="chip toggle" id="bestBtn" title="Hide near-copies and blurry shots">★ Best shots</button>
       </div>
     </div>
+    <div class="chips tag-chips" id="tagChips"></div>
     <div class="hint">Click any photo — ProfStudio finds every other photo of the people in it.</div>
     <div id="newPill" class="new-pill" hidden></div>
-    <div class="justified" id="gallery"></div>
+    <div id="gallery"></div>
     <div class="empty" id="photosEmpty" hidden></div>
   </section>
 
@@ -61,8 +75,9 @@
   <section class="view" id="view-people">
     <div class="bar">
       <div class="bar-left"><h1 class="h">People <span class="count" id="peopleCount"></span></h1></div>
+      <div class="bar-right"><input class="search" id="peopleSearch" type="search" placeholder="Find a name…" autocomplete="off"></div>
     </div>
-    <div class="hint">Everyone found in two or more photos, most photographed first.</div>
+    <div class="hint">Everyone found in two or more photos, most photographed first. Named people (speakers, guests) come first.</div>
     <div class="people" id="people"></div>
     <div class="empty" id="peopleEmpty" hidden>People appear here once photos are analysed.</div>
   </section>
@@ -77,7 +92,12 @@
           <h1 class="h" id="personName">Person</h1>
           <div class="sub" id="personSub"></div>
         </div>
-        <button class="btn ghost admin-only" id="renameBtn">Name</button>
+        <div class="person-acts">
+          <button class="btn ghost admin-only" id="renameBtn">Name</button>
+          <button class="btn ghost" id="personShareBtn">Share page</button>
+          <button class="btn ghost" id="personHideBtn" hidden title="For children, or anyone who asked not to be found">Hide from public</button>
+          <button class="btn primary" id="reelBtn">Make reel</button>
+        </div>
       </div>
     </div>
     <div class="results-bar" id="personBar"></div>
@@ -89,36 +109,66 @@
     <div class="findme">
       <div class="findme-card" id="findmeStart">
         <img src="img/mark.svg" class="findme-mark" alt="">
-        <h1>Find your photos</h1>
-        <p>Take a selfie. ProfStudio looks through every <span class="ev-name">Profcon</span> photo and shows only the ones you are in.</p>
+        <h1 data-i18n="find_title">Find your photos</h1>
+        <p data-i18n="find_lead">Take a selfie.</p>
         <div class="findme-actions">
           <label class="btn primary big">
             <input type="file" accept="image/*" capture="user" id="selfieCam" hidden>
-            Take a selfie
+            <span data-i18n="take_selfie">Take a selfie</span>
           </label>
           <label class="btn ghost big">
             <input type="file" accept="image/*" id="selfieFile" hidden>
-            Upload a photo
+            <span data-i18n="upload">Upload a photo</span>
           </label>
         </div>
-        <p class="fine">Your selfie stays on your phone — only a face code is used to search, and nothing is saved.</p>
+        <p class="fine"><span data-i18n="fine"></span> <a href="#" class="privacy-link" data-i18n="privacy_link">How your photo is used</a></p>
+        <a class="btn small ghost my-saved" id="mySaved" hidden data-i18n="my_saved">Open my saved photos</a>
       </div>
       <div class="findme-result" id="findmeResult" hidden>
         <div class="selfie-wrap">
-          <div class="selfie-frame" id="selfieFrame"><img id="selfieImg" alt="Your photo"></div>
+          <div class="selfie-frame" id="selfieFrame"><img id="selfieImg" alt=""></div>
           <div class="selfie-side">
+            <div class="friends" id="friends"></div>
+            <label class="btn small ghost">
+              <input type="file" accept="image/*" id="friendFile" hidden>
+              <span data-i18n="add_friend">+ Add a friend</span>
+            </label>
+            <label class="check" id="togetherWrap" hidden><input type="checkbox" id="togetherChk" checked> <span data-i18n="together_all">Only photos with all of us</span></label>
             <div class="seg light" id="findLevel">
-              <button data-lv="strict">Strict</button><button data-lv="balanced">Balanced</button><button data-lv="loose">Loose</button>
+              <button data-lv="strict" data-i18n="strict">Strict</button><button data-lv="balanced" data-i18n="balanced">Balanced</button><button data-lv="loose" data-i18n="loose">Loose</button>
             </div>
-            <button class="btn ghost" id="selfieAgain">Try another photo</button>
+            <button class="btn ghost" id="selfieAgain" data-i18n="try_another">Try another photo</button>
           </div>
         </div>
         <div class="selfie-results">
+          <div class="find-actions" id="findActions" hidden>
+            <button class="btn small yellow" id="cardBtn" data-i18n="make_card">Make my card</button>
+            <button class="btn small ghost" id="shareLinkBtn" data-i18n="share_link">Share link</button>
+            <button class="btn small ghost" id="notifyBtn" hidden data-i18n="notify_me">Notify me of new photos</button>
+            <button class="btn small ghost quiet" id="hideBtn" hidden data-i18n="hide_me">Hide me from search</button>
+          </div>
           <div class="results-bar" id="findmeBar"></div>
           <div class="justified" id="findmeGrid"></div>
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- SHARED LINK (public) -->
+  <section class="view" id="view-shared">
+    <div class="bar">
+      <div class="bar-left"><h1 class="h" id="sharedTitle"></h1></div>
+      <div class="bar-right"><a class="btn small primary" href="#/findme" data-i18n="find_mine">Find my own photos</a></div>
+    </div>
+    <div class="results-bar" id="sharedBar"></div>
+    <div class="justified" id="sharedGrid"></div>
+    <div class="empty" id="sharedEmpty" hidden></div>
+  </section>
+
+  <!-- DASHBOARD (team) -->
+  <section class="view" id="view-dashboard">
+    <div class="bar"><div class="bar-left"><h1 class="h">Dashboard</h1></div></div>
+    <div class="dash" id="dash"></div>
   </section>
 
   <!-- STUDIO (studio computer only) -->
@@ -153,6 +203,18 @@
         <div class="stats" id="stats"></div>
       </div>
       <div class="panel">
+        <h2>Website</h2>
+        <p class="sub">Puts the latest photos, people and settings on the public site (GitHub → Vercel). New Drive photos also go live by themselves every hour.</p>
+        <div class="row"><button class="btn primary" id="publishBtn">Publish now</button><span class="sub" id="publishMsg"></span></div>
+        <h3>Site address</h3>
+        <form class="add-src" id="siteForm">
+          <input id="siteInput" placeholder="https://profstudio.vercel.app" autocomplete="off">
+          <button class="btn ghost" type="submit">Save</button>
+        </form>
+        <p class="sub">Printed on cards, frames and reels, and used in share links.</p>
+        <label class="check"><input type="checkbox" id="minorsChk"> Keep children out of public search</label>
+      </div>
+      <div class="panel">
         <h2>Event name</h2>
         <form class="add-src" id="eventForm">
           <input id="eventInput" placeholder="Profcon" maxlength="80">
@@ -160,6 +222,17 @@
         </form>
         <h2 style="margin-top:22px">Team login</h2>
         <p class="sub">Username <b id="teamUser"></b>. The password is in the <code>.env</code> file in the ProfStudio folder. Anyone can use Find me; only the team sees all photos.</p>
+      </div>
+      <div class="panel">
+        <h2>Photographer credits</h2>
+        <p class="sub">Shown in the viewer and on framed downloads. A folder's credit covers its subfolders.</p>
+        <form id="creditsForm"><div class="credits" id="credits"></div><button class="btn ghost" type="submit">Save credits</button></form>
+      </div>
+      <div class="panel">
+        <h2>Schedule</h2>
+        <p class="sub">One session per line: <code>2026-11-13 09:30-11:00 Opening session</code>. Photos with a camera time are grouped under their session in the Timeline.</p>
+        <form id="scheduleForm"><textarea id="scheduleInput" rows="7" placeholder="2026-11-13 09:30-11:00 Opening session"></textarea>
+        <button class="btn ghost" type="submit">Save schedule</button></form>
       </div>
       <div class="panel share-panel">
         <h2>Open on phones</h2>
@@ -180,7 +253,8 @@
     <div class="v-title"><b id="vName"></b><span id="vMeta"></span></div>
     <div class="v-actions">
       <a class="btn small light team-only" id="vDrive" target="_blank" rel="noopener">Open in Drive</a>
-      <button class="btn small yellow" id="vDownload">Download</button>
+      <button class="btn small light" id="vCard" data-i18n="make_card">Make my card</button>
+      <button class="btn small yellow" id="vDownload" data-i18n="download">Download</button>
     </div>
   </div>
   <div class="v-body">
@@ -200,6 +274,7 @@
           <button data-lv="strict">Strict</button><button data-lv="balanced">Balanced</button><button data-lv="loose">Loose</button>
         </div>
       </div>
+      <div class="v-tags" id="vTags"></div>
       <div class="v-faces" id="vFaces"></div>
       <div class="results-bar dark" id="vBar"></div>
       <div class="v-results" id="vResults"></div>
@@ -211,7 +286,7 @@
   <form class="modal-card" id="loginForm">
     <img src="img/mark.svg" alt="" class="modal-mark">
     <h2>Team login</h2>
-    <p class="sub">For the Profcon media team — see and search every photo.</p>
+    <p class="sub">For the media team — see and search every photo.</p>
     <input id="loginUser" placeholder="Username" autocomplete="username" autocapitalize="none" required>
     <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password" required>
     <div class="src-msg" id="loginMsg"></div>
@@ -230,8 +305,81 @@
   </div>
 </div>
 
+<div class="modal" id="linkModal" hidden>
+  <div class="modal-card">
+    <h2 id="linkTitle" data-i18n="share_link">Share link</h2>
+    <p class="sub" id="linkSub"></p>
+    <input id="linkInput" readonly>
+    <div class="modal-row">
+      <button class="btn primary" id="linkCopy">Copy</button>
+      <a class="btn ghost" id="linkWa" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <button class="btn ghost" data-close data-i18n="close">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="notifyModal" hidden>
+  <form class="modal-card" id="notifyForm">
+    <img src="img/mark.svg" alt="" class="modal-mark">
+    <h2 data-i18n="notify_title">Get new photos of you</h2>
+    <p class="sub" data-i18n="notify_text"></p>
+    <input id="notifyContact" data-i18n-ph="contact_ph" autocomplete="tel" required>
+    <label class="check left"><input type="checkbox" id="notifyConsent" required> <span data-i18n="notify_consent"></span></label>
+    <div class="src-msg" id="notifyMsg"></div>
+    <button class="btn primary" type="submit" data-i18n="send">Send</button>
+    <button class="btn ghost" type="button" data-close data-i18n="close">Close</button>
+  </form>
+</div>
+
+<div class="modal" id="hideModal" hidden>
+  <div class="modal-card">
+    <h2 data-i18n="hide_me">Hide me from search</h2>
+    <p class="sub" data-i18n="hide_text"></p>
+    <div class="src-msg" id="hideMsg"></div>
+    <button class="btn primary" id="hideConfirm" data-i18n="hide_confirm">Hide me</button>
+    <button class="btn ghost" data-close data-i18n="cancel">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="cardModal" hidden>
+  <div class="modal-card wide">
+    <h2 id="cardTitle"></h2>
+    <p class="sub" data-i18n="card_hint"></p>
+    <div class="card-pick" id="cardPick"></div>
+    <div class="card-preview" id="cardPreview"><span class="spinner"></span></div>
+    <div class="modal-row">
+      <button class="btn primary" id="cardShare" data-i18n="share">Share</button>
+      <button class="btn ghost" id="cardSave" data-i18n="save_image">Save image</button>
+    </div>
+    <button class="btn ghost" data-close data-i18n="close">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="reelModal" hidden>
+  <div class="modal-card wide">
+    <h2>Reel</h2>
+    <p class="sub" id="reelMsg">Up to 8 of the sharpest photos, about 15 seconds, vertical for Reels and Status.</p>
+    <div class="progress"><div id="reelBar"></div></div>
+    <video id="reelVideo" class="reel-video" controls playsinline hidden></video>
+    <div class="modal-row">
+      <a class="btn primary" id="reelSave" hidden>Save video</a>
+    </div>
+    <button class="btn ghost" data-close>Close</button>
+  </div>
+</div>
+
+<div class="modal" id="privacyModal" hidden>
+  <div class="modal-card wide left">
+    <h2 data-i18n="privacy_title">Your privacy</h2>
+    <div class="privacy" data-i18n-html="privacy_body"></div>
+    <button class="btn primary" data-close data-i18n="done">Done</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden></div>
+<script src="i18n.js"></script>
 <script src="zip.js"></script>
+<script src="media.js"></script>
 <script src="scan.js"></script>
 <script src="app.js"></script>
 </body>
