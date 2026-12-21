@@ -39,7 +39,7 @@
 
   // ------------------------------------------------------------ state
   const L = { room: null, s: null, hk: null, info: null, me: null, chat: [], qs: new Map(), pin: null, hands: new Map(),
-    count: 0, lastMsg: 0, handUp: false, onStage: false, countT: null, tab: 'chat', voted: new Set(), att: new Map() };
+    count: 0, lastMsg: 0, handUp: false, onStage: false, countT: null, tab: 'chat', voted: new Set(), audio: new Map(), attended: new Map() };
   const root = () => $('#view-live');
 
   // ------------------------------------------------------------ lobby
@@ -60,8 +60,12 @@
       return;
     }
     L.info = info;
-    const name = h('input', { id: 'liveName', maxlength: 30, placeholder: info.host ? t('live_host_name') : t('live_name_ph'), value: localStorage.getItem('ps-live-name') || '' });
-    const btn = h('button', { class: 'btn primary big', onclick: () => join(name.value) }, info.host ? t('live_start_host') : t('live_join'));
+    const needAtt = info.attendance && !info.host;
+    const name = h('input', { id: 'liveName', maxlength: 30, autocomplete: 'name', required: needAtt,
+      placeholder: info.host ? t('live_host_name') : needAtt ? t('live_full_name') : t('live_name_ph'), value: localStorage.getItem('ps-live-name') || '' });
+    const phone = needAtt ? h('input', { id: 'livePhone', type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: 16, required: true,
+      placeholder: t('live_phone_ph'), value: localStorage.getItem('ps-live-phone') || '' }) : null;
+    const btn = h('button', { class: 'btn primary big', onclick: () => join(name.value, phone && phone.value) }, info.host ? t('live_start_host') : t('live_join'));
     const startTxt = info.start ? h('div', { class: 'live-when', id: 'liveWhen' }, fmtStart(info.start)) : null;
     el.innerHTML = '';
     el.append(h('div', { class: 'live-lobby' }, h('div', { class: 'live-card' },
@@ -70,9 +74,9 @@
       h('h1', {}, info.title),
       startTxt,
       info.about ? h('p', { class: 'live-about' }, info.about) : null,
-      h('div', { class: 'live-join' }, name, btn),
-      h('p', { class: 'fine' }, info.host ? t('live_host_note') : t('live_hidden_note')))));
-    name.addEventListener('keydown', (e) => e.key === 'Enter' && btn.click());
+      h('div', { class: `live-join ${needAtt ? 'att' : ''}` }, name, phone, btn),
+      h('p', { class: 'fine' }, info.host ? t('live_host_note') : needAtt ? t('live_att_note') : t('live_hidden_note')))));
+    [name, phone].forEach((x) => x && x.addEventListener('keydown', (e) => e.key === 'Enter' && btn.click()));
     if (info.start) tickWhen();
   }
   function tickWhen() {
@@ -83,16 +87,20 @@
   }
 
   // ------------------------------------------------------------ joining
-  async function join(nameIn) {
+  async function join(nameIn, phoneIn) {
     const btn = $('.live-join .btn'); if (btn) btn.disabled = true;
-    const name = (nameIn || '').trim();
+    const name = (nameIn || '').trim(), phone = (phoneIn || '').trim();
     if (name) localStorage.setItem('ps-live-name', name);
+    if (phone) localStorage.setItem('ps-live-phone', phone);
     let LK, pass;
     try {
-      [LK, pass] = await Promise.all([loadLK(), post('api/live/join', { s: L.s, hk: L.hk, name })]);
-    } catch (e) { toast(e.message, 4000); if (btn) btn.disabled = false; return; }
+      [LK, pass] = await Promise.all([loadLK(), post('api/live/join', { s: L.s, hk: L.hk, name, phone })]);
+    } catch (e) {
+      const m = { name: t('live_need_name'), phone: t('live_need_phone') }[e.message] || e.message;
+      toast(m, 4000); if (btn) btn.disabled = false; return;
+    }
     L.me = pass; L.LK = LK;
-    L.chat = []; L.qs = new Map(); L.pin = null; L.hands = new Map(); L.count = 0; L.handUp = false; L.onStage = false;
+    L.chat = []; L.qs = new Map(); L.pin = null; L.hands = new Map(); L.count = 0; L.handUp = false; L.onStage = false; L.attended = new Map();
     const room = new LK.Room({ adaptiveStream: true, dynacast: true, publishDefaults: { simulcast: true } });
     L.room = room;
     const E = LK.RoomEvent;
@@ -117,6 +125,7 @@
     renderStage();
     if (L.me.role === 'host') {
       pollCount();
+      if (L.me.attendance) loadAttendance();
       if (!isMobile()) { try { await room.localParticipant.setMicrophoneEnabled(false); } catch (_) {} }
     } else hello();
     if (window.PS) PS.hit('live');
@@ -131,7 +140,7 @@
     L.room.localParticipant.publishData(enc.encode(JSON.stringify(obj)), opts).catch(() => {});
   }
   // a viewer asks the hosts for the chat so far (hidden viewers are anonymous, so they say who they are)
-  function hello() { send({ t: 'hello', from: L.me.identity }, hostIds()); }
+  function hello() { send({ t: 'hello', from: L.me.identity, att: L.me.att || undefined }, hostIds()); }
 
   async function pollCount() {
     clearTimeout(L.countT);
@@ -159,7 +168,9 @@
       case 'count': if (fromHost) { L.count = m.n; paintCount(); } break;
       case 'end': if (fromHost) { L.endedByHost = true; L.room.disconnect(); } break;
       case 'hand': if (L.me.role === 'host') { if (m.on) L.hands.set(m.id, { id: m.id, name: m.name, at: Date.now() }); else L.hands.delete(m.id); renderHands(); } break;
-      case 'hello': if (L.me.role === 'host' && m.from) send({ t: 'history', chat: L.chat.slice(-60), qs: [...L.qs.values()], pin: L.pin, count: L.count }, [m.from]); break;
+      case 'hello':
+        if (L.me.role === 'host' && m.att && m.att.phone) { markPresent(m.att); }
+        if (L.me.role === 'host' && m.from) send({ t: 'history', chat: L.chat.slice(-60), qs: [...L.qs.values()], pin: L.pin, count: L.count }, [m.from]); break;
       case 'history':
         if (fromHost && !L.gotHistory) {
           L.gotHistory = true;
@@ -214,14 +225,18 @@
           h('div', { class: 'live-tabs' },
             h('button', { 'data-tab': 'chat', class: 'on', onclick: () => tab('chat') }, t('live_chat')),
             h('button', { 'data-tab': 'qa', onclick: () => tab('qa') }, t('live_questions'), h('span', { id: 'liveQn' })),
-            host ? h('button', { 'data-tab': 'hands', onclick: () => tab('hands') }, '✋ ', h('span', { id: 'liveHn' }, '0')) : null),
+            host ? h('button', { 'data-tab': 'hands', onclick: () => tab('hands') }, '✋ ', h('span', { id: 'liveHn' }, '0')) : null,
+            host && L.me.attendance ? h('button', { 'data-tab': 'att', onclick: () => { tab('att'); loadAttendance(); } }, '📋 ', h('span', { id: 'liveAn' }, '0')) : null),
           h('div', { class: 'live-pane on', 'data-pane': 'chat' },
             h('div', { class: 'live-chat', id: 'liveChat' }),
             h('form', { class: 'live-input', onsubmit: (e) => { e.preventDefault(); sendChat(chatIn.value); chatIn.value = ''; } }, chatIn, h('button', { class: 'btn small primary' }, t('send')))),
           h('div', { class: 'live-pane', 'data-pane': 'qa' },
             h('div', { class: 'live-qs', id: 'liveQs' }),
             h('form', { class: 'live-input', onsubmit: (e) => { e.preventDefault(); ask(qIn.value); qIn.value = ''; } }, qIn, h('button', { class: 'btn small primary' }, t('live_ask')))),
-          host ? h('div', { class: 'live-pane', 'data-pane': 'hands' }, h('div', { class: 'live-hands', id: 'liveHands' })) : null)),
+          host ? h('div', { class: 'live-pane', 'data-pane': 'hands' }, h('div', { class: 'live-hands', id: 'liveHands' })) : null,
+          host && L.me.attendance ? h('div', { class: 'live-pane', 'data-pane': 'att' },
+            h('div', { class: 'live-att-head' }, h('b', { id: 'liveAttN' }), h('button', { class: 'btn small yellow', onclick: downloadAttendance }, t('live_att_csv'))),
+            h('div', { class: 'live-hands', id: 'liveAtt' })) : null)),
       h('footer', { class: 'live-bar', id: 'liveBar' })));
     renderBar(); renderChat(); renderQs(); renderHands();
     document.body.classList.add('in-live');
@@ -311,7 +326,7 @@
     const au = $('#liveAudio');
     for (const p of L.room.remoteParticipants.values()) {
       for (const pub of p.trackPublications.values()) {
-        if (pub.kind === 'audio' && pub.track && !L.att.has(pub.trackSid)) { L.att.set(pub.trackSid, true); au.append(pub.track.attach()); }
+        if (pub.kind === 'audio' && pub.track && !L.audio.has(pub.trackSid)) { L.audio.set(pub.trackSid, true); au.append(pub.track.attach()); }
       }
     }
     st.innerHTML = '';
@@ -405,6 +420,37 @@
   async function admin(action, identity) {
     try { await post('api/live/admin', { s: L.s, hk: L.hk, action, identity }); } catch (e) { toast(e.message, 4000); }
   }
+  // ------------------------------------------------------------ attendance (hosts only)
+  function markPresent(a, rec) {
+    const old = L.attended.get(a.phone);
+    L.attended.set(a.phone, { name: String(a.name).slice(0, 30), phone: a.phone, first: (old && old.first) || (rec && rec.first) || Date.now(),
+      last: (rec && rec.last) || Date.now(), joins: Math.max((old && old.joins) || 0, (rec && rec.joins) || 1) });
+    renderAttendance();
+  }
+  async function loadAttendance() {
+    try {
+      const d = await post('api/live/admin', { s: L.s, hk: L.hk, action: 'attendance' });
+      (d.items || []).forEach((r) => markPresent(r, r));
+    } catch (_) {}
+  }
+  function renderAttendance() {
+    const n = $('#liveAn'); if (n) n.textContent = String(L.attended.size);
+    const box = $('#liveAtt'); if (!box) return;
+    $('#liveAttN').textContent = t('live_att_n', { n: L.attended.size });
+    box.innerHTML = '';
+    if (!L.attended.size) box.append(h('div', { class: 'live-empty' }, t('live_att_empty')));
+    [...L.attended.values()].sort((x, y) => x.first - y.first).forEach((r) => box.append(h('div', { class: 'live-hand' },
+      h('b', {}, r.name), h('span', { class: 'live-ph' }, `+${r.phone}`), h('span', { class: 'live-ph' }, new Date(r.first).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })))));
+  }
+  function downloadAttendance() { saveCsv([...L.attended.values()], L.me.title); }
+  function saveCsv(list, title) {
+    const rows = [['Name', 'Phone', 'First joined', 'Last joined', 'Times joined'],
+      ...list.sort((x, y) => x.first - y.first).map((r) => [r.name, `+${r.phone}`, new Date(r.first).toLocaleString(), new Date(r.last).toLocaleString(), r.joins])];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })), download: `attendance-${(title || 'session').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}.csv` });
+    document.body.append(a); a.click(); a.remove();
+  }
+
   function floatReaction(e) {
     const box = $('#liveFloat'); if (!box || !['❤️', '👏', '🔥', '😂', '🙏'].includes(e)) return;
     if (box.childElementCount > 40) return;
@@ -423,7 +469,7 @@
   function leave() { if (L.room) L.room.disconnect(); }
   function ended(msg) {
     clearTimeout(L.countT);
-    const room = L.room; L.room = null; L.att = new Map(); L.gotHistory = false;
+    const room = L.room; L.room = null; L.audio = new Map(); L.gotHistory = false;
     if (room) { try { room.disconnect(); } catch (_) {} }
     document.body.classList.remove('in-live');
     const el = root(); if (!el) return;
@@ -453,11 +499,12 @@
     const title = h('input', { placeholder: 'Title, e.g. "Pre-event talk: Gen M and the future"', maxlength: 100, required: true });
     const start = h('input', { type: 'datetime-local' });
     const about = h('textarea', { rows: 2, maxlength: 300, placeholder: 'One or two lines about the session (optional)' });
+    const att = h('input', { type: 'checkbox', checked: true });
     const out = h('div', { id: 'liveMade' });
     el.append(h('form', { class: 'panel live-new', onsubmit: async (e) => {
       e.preventDefault();
       try {
-        const d = await post('api/live/create', { title: title.value, start: start.value ? new Date(start.value).toISOString() : null, about: about.value });
+        const d = await post('api/live/create', { title: title.value, start: start.value ? new Date(start.value).toISOString() : null, about: about.value, attendance: att.checked });
         remember(d); title.value = ''; about.value = ''; start.value = '';
         out.innerHTML = ''; out.append(sessionCard(d, true));
         list(el);
@@ -465,6 +512,7 @@
     } }, h('h2', {}, 'New live session'),
       h('p', { class: 'sub' }, 'You get two links: a join link for everyone (viewers stay hidden; they see the count, chat and ask questions) and a host link for guest speakers. The team can host after logging in.'),
       h('label', { class: 'fld' }, 'Title', title), h('label', { class: 'fld' }, 'Starts (optional)', start), h('label', { class: 'fld' }, 'About', about),
+      h('label', { class: 'check' }, att, ' Take attendance: viewers enter their name and phone number to join (only hosts see them)'),
       h('button', { class: 'btn primary' }, 'Create session')), out, h('div', { id: 'liveList' }));
     list(el);
   }
@@ -473,7 +521,7 @@
   const hostUrl = (d) => `${site()}/#/live/${d.token}?hk=${d.hostKey}`;
   function remember(d) {
     const all = JSON.parse(localStorage.getItem('ps-lives') || '[]').filter((x) => x.room !== d.room);
-    all.unshift({ token: d.token, hostKey: d.hostKey, title: d.title, start: d.start, room: d.room, created: d.created });
+    all.unshift({ token: d.token, hostKey: d.hostKey, title: d.title, start: d.start, room: d.room, created: d.created, attendance: d.attendance });
     localStorage.setItem('ps-lives', JSON.stringify(all.slice(0, 50)));
   }
   function copyBtn(label, text) {
@@ -483,12 +531,20 @@
     const st = d.stats || {};
     return h('div', { class: `panel live-item ${fresh ? 'fresh' : ''}` },
       h('div', { class: 'meta' }, h('b', {}, d.title), h('span', {}, [d.start ? fmtStart(d.start) : 'No start time',
-        st.joins ? `${st.joins} joined` : null, st.peak ? `peak ${st.peak} watching` : null].filter(Boolean).join(' · '))),
+        d.attendance ? '📋 attendance' : null, st.joins ? `${st.joins} joined` : null, st.peak ? `peak ${st.peak} watching` : null].filter(Boolean).join(' · '))),
       h('div', { class: 'acts' },
         h('a', { class: 'btn small primary', href: `#/live/${d.token}?hk=${d.hostKey}` }, 'Open as host'),
         copyBtn('Copy join link', joinUrl(d)),
         h('a', { class: 'btn small ghost', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(`${d.title}\n${d.start ? `${fmtStart(d.start)}\n` : ''}Join live: ${joinUrl(d)}`)}` }, 'Share on WhatsApp'),
-        copyBtn('Copy host link', hostUrl(d))));
+        copyBtn('Copy host link', hostUrl(d)),
+        d.attendance ? h('button', { class: 'btn small ghost', onclick: async () => {
+          try {
+            const r = await post('api/live/admin', { s: d.token, hk: d.hostKey, action: 'attendance' });
+            if (!r.stored) { toast('Attendance is kept after the class only when storage (Upstash) is connected. During the class, download it from the host screen (📋 tab).', 6000); return; }
+            if (!r.items.length) { toast('Nobody has joined yet.'); return; }
+            saveCsv(r.items, d.title);
+          } catch (e) { toast(e.message, 4000); }
+        } }, '📋 Download attendance') : null));
   }
   async function list(el) {
     const box = $('#liveList', el); if (!box) return;
