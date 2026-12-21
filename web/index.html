@@ -27,6 +27,7 @@
     <a href="#/findme" data-tab="findme" class="tab-cta" data-i18n="tab_find">Find me</a>
     <a href="#/highlights" data-tab="highlights" data-i18n="tab_highlights">Highlights</a>
     <a href="#/programme" data-tab="programme" data-i18n="tab_programme">Programme</a>
+    <a href="#/live" data-tab="live" class="team-only">Live</a>
     <a href="#/dashboard" data-tab="dashboard" class="team-only">Dashboard</a>
     <a href="#/studio" data-tab="studio" class="admin-only">Studio</a>
   </nav>
@@ -200,6 +201,14 @@
         </form>
       </aside>
     </div>
+  </section>
+
+  <!-- LIVE: a session (anyone with its link) or, for the team, making sessions -->
+  <section class="view" id="view-live"></section>
+  <section class="view" id="view-livehub">
+    <div class="bar"><div class="bar-left"><h1 class="h">Live sessions</h1></div></div>
+    <div class="hint">Online sessions before the event: share a link, people tap it and watch live. Viewers stay hidden; everyone sees how many are watching.</div>
+    <div class="live-hub" id="liveHub"></div>
   </section>
 
   <!-- DASHBOARD (team) -->
@@ -431,6 +440,7 @@
 <script src="zip.js"></script>
 <script src="media.js"></script>
 <script src="scan.js"></script>
+<script src="live.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

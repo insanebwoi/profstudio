@@ -225,8 +225,8 @@
   }
 
   // ------------------------------------------------------------ routing
-  const views = ['photos', 'people', 'person', 'findme', 'highlights', 'programme', 'shared', 'dashboard', 'studio'];
-  const teamViews = new Set(['photos', 'people', 'person', 'dashboard']);
+  const views = ['photos', 'people', 'person', 'findme', 'highlights', 'programme', 'shared', 'live', 'livehub', 'dashboard', 'studio'];
+  const teamViews = new Set(['photos', 'people', 'person', 'dashboard', 'livehub']);
   function route() {
     const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
     const [name, arg] = path.split('/');
@@ -243,6 +243,10 @@
     }
     closeViewerUI();
     if (name === 's' && arg) { showTab('shared', arg); return; }
+    if (name === 'live') {                 // a live session link, or (team) the page that makes them
+      if (arg) { if (S.tabShown !== 'live' || S.tabArg !== arg) { showTab('live', arg); Live.open(arg, params.get('hk')); } return; }
+      showTab(team() ? 'livehub' : 'findme'); return;
+    }
     let tab = views.includes(name) ? name : (team() ? 'photos' : 'findme');
     if (teamViews.has(tab) && !team()) tab = 'findme';
     if (tab === 'studio' && !(S.status && S.status.admin)) tab = team() ? 'photos' : 'findme';
@@ -250,10 +254,11 @@
   }
 
   function showTab(tab, arg, keep) {
+    if (tab !== 'live' && window.Live && Live.active()) Live.close();
     const same = S.tabShown === tab && S.tabArg === arg;
     S.tabShown = tab; S.tabArg = arg;
     views.forEach((v) => $(`#view-${v}`).classList.toggle('on', v === tab));
-    const navTab = tab === 'person' ? 'people' : tab;
+    const navTab = tab === 'person' ? 'people' : tab === 'livehub' ? 'live' : tab;
     $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === navTab));
     if (keep && same) return;
     if (tab === 'photos') { if (!S.all.length) loadGallery(); else requestAnimationFrame(renderGallery); }
@@ -263,6 +268,7 @@
     if (tab === 'dashboard') loadDashboard();
     if (tab === 'highlights' && !same) loadHighlights();
     if (tab === 'programme') renderProgramme();
+    if (tab === 'livehub') Live.hub($('#liveHub'), feat('live'));
     if (tab === 'shared' && !same) loadShared(arg);
     if (tab === 'findme') setTimeout(() => FaceScan.init().catch(() => {}), 600);   // warm up the scanner
   }
@@ -1287,6 +1293,7 @@
     } catch (err) { $('#fbMsg').textContent = err.message; }
   };
 
+  window.PS = { toast, hit, site };       // used by live.js
   I18N.apply();
   renderSaved();
   window.addEventListener('hashchange', route);

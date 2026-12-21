@@ -6,6 +6,16 @@
       "runtimeExecutable": "./run.sh",
       "runtimeArgs": [],
       "port": 8765
+    },
+    {
+      "name": "site-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev-site.js",
+        "--livekit-dev",
+        "8790"
+      ],
+      "port": 8790
     }
   ]
 }

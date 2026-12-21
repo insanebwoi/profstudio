@@ -45,6 +45,18 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 
 Children: faces the age model reads as under 13 are left out of public search. It reads 10–13 year olds as older, so for those use **Hide from public** on the person.
 
+### Live sessions (online, before the event)
+
+Team → **Live** → *New live session* gives two links:
+
+- **Join link** for everyone (share on WhatsApp). One tap opens the session in the browser, with no app or account. Viewers are **hidden**: nobody, not even other viewers, sees who is watching. Everyone sees **👁 how many are watching**. A viewer only shows a nickname (or "Guest 1234") when they chat or ask.
+- **Host link** for guest speakers (the team can host after logging in). Hosts turn on camera, mic and **screen share**, see **raised hands** and **bring a viewer on stage** to speak, **pin questions**, delete chat messages or turn off someone's chat, and **end the session for everyone**.
+- Everyone gets realtime **chat**, **Questions** with upvotes, floating **reactions** (❤️ 👏 🔥 😂 🙏), and Malayalam/English. Latecomers receive the chat so far.
+
+Video runs on **LiveKit** (WebRTC, low delay, adapts to slow phones). Create a project at [livekit.io](https://livekit.io) → Settings → Keys, and add `LIVEKIT_URL` (`wss://…livekit.cloud`), `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` in Vercel. The free plan covers about 5,000 viewer-minutes a month (for example 80 people for an hour) and up to 100 people at once; the $50/month plan covers 150,000 minutes. LiveKit is open source, so it can also run on your own server later.
+
+To try it on this computer: `brew install livekit`, run `livekit-server --dev`, then `node scripts/dev-site.js --livekit-dev` and open http://localhost:8790.
+
 ## Setup (once)
 
 ```bash
@@ -73,6 +85,7 @@ The Vercel project is connected to this GitHub repo; every push redeploys.
 |---|---|
 | `PROFSTUDIO_PASS` | Team password. Until it is set only the public scan works (and share links are off). |
 | `PROFSTUDIO_USER` | Team username (default `profcon`). |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Optional: turns on Live sessions (see above). |
 | `PROFSTUDIO_SECRET` | Optional: any long random text; signs logins and share links. Changing it logs everyone out and breaks old links. |
 
 **Vercel → Project → Storage → Create → Upstash Redis** (free tier) and connect it to the project, then redeploy. This turns on **Notify me**, **Hide me**, **Hide from public** and the **Dashboard**, and makes scan limits per phone exact. It sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` by itself.

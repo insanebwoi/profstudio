@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const live = require('../lib/live.js');                 // online sessions (LiveKit)
 
 const DATA = path.join(process.cwd(), 'site-data');
 const COOKIE = 'ps_session';
@@ -333,6 +334,7 @@ module.exports = async (req, res) => {
   const ip = clientIp(req);
   const M = req.method;
   try {
+    if (parts[0] === 'live' && await live.handle({ req, res, route, parts, q, team, a, ip, send, body, limited, hasKV, kv, kv1, P, signShare, readShare })) return;
     // ------------------------------------------------ public
     if (route === 'status') {
       const st = db.idx.settings || {};
@@ -340,7 +342,7 @@ module.exports = async (req, res) => {
         settings: { site_url: st.site_url || '', hide_minors: st.hide_minors !== false, credits: st.credits || {}, schedule: st.schedule || [],
           links: st.links || {}, about: st.about || '' },
         tags: db.idx.tags || [], tag_words: db.idx.tag_words || [],
-        features: { share: !!a.secret, notify: hasKV(), hide: hasKV(), stats: hasKV(), feedback: hasKV() },
+        features: { share: !!a.secret, notify: hasKV(), hide: hasKV(), stats: hasKV(), feedback: hasKV(), live: live.enabled() && !!a.secret },
         ...(team ? { photos: db.photos.size, people: db.idx.persons.length, generated: db.idx.generated } : {}) });
     }
     if (route === 'login' && M === 'POST') {
@@ -389,7 +391,7 @@ module.exports = async (req, res) => {
     }
     if (route === 'hit' && M === 'POST') {                // usage counters: downloads, cards, shares
       const b = await body(req);
-      const k = ['download', 'card', 'share', 'visit', 'reel', 'frame'].includes(b.k) ? b.k : null;
+      const k = ['download', 'card', 'share', 'visit', 'reel', 'frame', 'live'].includes(b.k) ? b.k : null;
       if (!k || await limited('hit', ip, 120, 600)) return send(res, 200, { ok: true });
       const ids = (Array.isArray(b.ids) ? b.ids : []).filter((i) => db.photos.has(+i)).slice(0, 100);
       await count({ [k]: Math.max(1, ids.length) }, k === 'download' ? ids : []);
