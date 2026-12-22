@@ -491,11 +491,7 @@
   // ------------------------------------------------------------ team: make sessions
   async function hub(el, enabled) {
     el.innerHTML = '';
-    if (!enabled) {
-      el.append(h('div', { class: 'panel' }, h('h2', {}, 'Set up live sessions'),
-        h('p', { class: 'sub' }, 'Live sessions run on LiveKit. Create a free project at livekit.io → Settings → Keys, then in Vercel → Settings → Environment Variables add LIVEKIT_URL (wss://…livekit.cloud), LIVEKIT_API_KEY and LIVEKIT_API_SECRET, and redeploy. The team password (PROFSTUDIO_PASS) must be set too.')));
-      return;
-    }
+    if (!enabled) return;                 // the Live tab is hidden until live sessions are switched on
     const title = h('input', { placeholder: 'Title, e.g. "Pre-event talk: Gen M and the future"', maxlength: 100, required: true });
     const start = h('input', { type: 'datetime-local' });
     const about = h('textarea', { rows: 2, maxlength: 300, placeholder: 'One or two lines about the session (optional)' });

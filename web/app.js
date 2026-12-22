@@ -245,7 +245,7 @@
     if (name === 's' && arg) { showTab('shared', arg); return; }
     if (name === 'live') {                 // a live session link, or (team) the page that makes them
       if (arg) { if (S.tabShown !== 'live' || S.tabArg !== arg) { showTab('live', arg); Live.open(arg, params.get('hk')); } return; }
-      showTab(team() ? 'livehub' : 'findme'); return;
+      showTab(team() ? (feat('live') ? 'livehub' : 'photos') : 'findme'); return;
     }
     let tab = views.includes(name) ? name : (team() ? 'photos' : 'findme');
     if (teamViews.has(tab) && !team()) tab = 'findme';
@@ -1161,6 +1161,7 @@
     document.body.classList.toggle('admin', !!st.admin);
     document.body.classList.toggle('public', !st.team);
     $('#logoutBtn').hidden = false;
+    $('#tabs [data-tab="live"]').hidden = !feat('live');
     const ev = st.event || 'Profcon';
     $('#eventName').textContent = ev;
     I18N.vars({ event: ev });
