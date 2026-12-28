@@ -699,7 +699,10 @@ ___________________
   REEL.forEach((x) => Object.assign(x, { kind: 'reel', W: 1080, H: 1920 }));
   // 3 second endings that loop (outro.js)
   const OUTRO = window.ProfconOutros({ A, EVENT, SANS, rect, circle, fill, text, lockup, wordmark, dates, datesW, address, shape, mix, U, FB });
-  const ALL = [...POSTER, ...READY, ...DP, ...REEL], EVERY = [...ALL, ...OUTRO];
+  // phone wallpapers: finished pictures, loaded when one is opened
+  const WALL = [['sunrise', 'Mankada sunrise'], ['sunrise-light', 'Mankada sunrise, light'], ['open-door', 'The open door'], ['algorithm', 'Beyond the algorithm'], ['one-lit', 'One lit'], ['dates', '08 09 10']]
+    .map(([id, name]) => { const d = { id: `wallpaper-${id}`, name, kind: 'wall', ready: true, W: 1440, H: 3120, src: `img/wallpapers/${id}.jpg`, small: `img/wallpapers/${id}-small.jpg`, draw: (c) => c.drawImage(d.pic, 0, 0, d.W, d.H) }; return d; });
+  const ALL = [...POSTER, ...READY, ...DP, ...REEL], EVERY = [...ALL, ...OUTRO, ...WALL];
 
   // ------------------------------------------------------------ overlay + photo or video
   // the example words show only while every box is empty, so they never end up in a saved file
@@ -762,8 +765,8 @@ ___________________
   function buildGrid(box, list) {
     list.forEach((d) => {
       const b = el('button', `asset ${d.kind}`); b.type = 'button';
-      const c = canvas(440, 440 * d.H / d.W);
-      c.setAttribute('aria-hidden', 'true');
+      const c = d.small ? Object.assign(new Image(360, 780), { loading: 'lazy', alt: '', src: d.small }) : canvas(440, 440 * d.H / d.W);
+      if (!d.small) c.setAttribute('aria-hidden', 'true');
       const name = el('b'); name.textContent = d.name;
       b.append(c, name);
       if (d.use) b.append(el('span', '', d.use));
@@ -788,10 +791,11 @@ ___________________
   let built = false;
   /** want: nothing, 'reels', or a design id such as 'reel-ignite' (links from the home page). */
   async function show(want) {
-    if (!built) { built = true; buildGrid($('#posterGrid'), POSTER); buildGrid($('#readyGrid'), READY); buildGrid($('#dpGrid'), DP); buildGrid($('#reelGrid'), REEL); buildGrid($('#outroGrid'), OUTRO); }
+    if (!built) { built = true; buildGrid($('#posterGrid'), POSTER); buildGrid($('#readyGrid'), READY); buildGrid($('#dpGrid'), DP); buildGrid($('#reelGrid'), REEL); buildGrid($('#outroGrid'), OUTRO); buildGrid($('#wallGrid'), WALL); }
     paintGrid().catch(() => PS.toast(t('assets_offline')));
     playOutros();
-    if (want === 'reels' || want === 'outros') { const h = $(want === 'reels' ? '#reelGrid' : '#outroGrid').parentNode.querySelector('h2'); h.style.scrollMarginTop = '110px'; h.scrollIntoView(); } else window.scrollTo(0, 0);
+    const part = { reels: '#reelGrid', outros: '#outroGrid', wallpapers: '#wallGrid' }[want];
+    if (part) { const h = $(part).parentNode.querySelector('h2'); h.style.scrollMarginTop = '110px'; h.scrollIntoView(); } else window.scrollTo(0, 0);
     await handed();
     const d = EVERY.find((x) => x.id === want);
     if (d) openMaker(d);
@@ -894,7 +898,7 @@ ___________________
     if (vid && !d.ready) { over = 0; M.media.play().catch(() => {}); loop(); }
   }
   async function openMaker(d) {
-    try { await loadKit(); } catch (_) { PS.toast(t('assets_offline')); return; }
+    try { await loadKit(); if (d.src) d.pic ||= await Media.loadImg(d.src); } catch (_) { PS.toast(t('assets_offline')); return; }
     M.design = d; M.pos = { x: 0.5, y: 0.35, zoom: 1 };
     stage.width = d.W; stage.height = d.H;
     stage.parentNode.classList.toggle('round', d.kind === 'dp');
@@ -957,7 +961,7 @@ ___________________
     }
     PS.saveBlob(f, f.name); PS.hit('reel');
   }
-  $('#assetSave').onclick = async () => { if (live()) return takeOutro(false); if (!ready()) return; PS.saveBlob(await still(), file('jpg')); hit(); };
+  $('#assetSave').onclick = async () => { if (live()) return takeOutro(false); if (!ready()) return; const name = file('jpg'); PS.saveBlob(await still(), name); hit(); };
   async function copyCaption() {
     const s = caption(M.design);
     try { await navigator.clipboard.writeText(s); return true; } catch (_) { /* older browsers */ }
