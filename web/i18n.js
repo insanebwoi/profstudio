@@ -3,6 +3,10 @@
   const D = {
     en: {
       lang_switch: 'മലയാളം',
+      menu_dp: 'Profile pictures', menu_reels: 'Reel frames', menu_stories: 'Stories', menu_stickers: 'Stickers', menu_find: 'Find my photos', menu_pass: 'Get my pass',
+      find_h: '<span>Find your</span> photos', highlights_h: '<span>The</span> highlights', assets_h: '<span>Asset</span> library', programme_h: '<span>The</span> programme',
+      programme_when: '8–10 January 2027. Mankada, Malappuram.',
+      foot_note: 'This is the fun side of Profcon, by the media team. Passes and official news are on <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a>.',
       login: 'Team login',
       find_title: 'Find your photos',
       find_lead: 'Take a selfie. ProfStudio looks through every {event} photo and shows only the ones you are in.',
@@ -86,6 +90,10 @@
     },
     ml: {
       lang_switch: 'English',
+      menu_dp: 'പ്രൊഫൈൽ ചിത്രം', menu_reels: 'റീൽ ഫ്രെയിം', menu_stories: 'സ്റ്റോറി', menu_stickers: 'സ്റ്റിക്കർ', menu_find: 'എന്റെ ഫോട്ടോകൾ', menu_pass: 'പാസ് എടുക്കൂ',
+      find_h: 'നിങ്ങളുടെ ഫോട്ടോകൾ കണ്ടെത്തൂ', highlights_h: 'ഹൈലൈറ്റ്സ്', assets_h: 'ഡിസൈൻ ലൈബ്രറി', programme_h: 'പരിപാടി',
+      programme_when: '2027 ജനുവരി 8–10. മങ്കട, മലപ്പുറം.',
+      foot_note: 'പാസുകളും ഔദ്യോഗിക വിവരങ്ങളും <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a> എന്ന സൈറ്റിലുണ്ട്.',
       login: 'ടീം ലോഗിൻ',
       find_title: 'നിങ്ങളുടെ ഫോട്ടോകൾ കണ്ടെത്തൂ',
       find_lead: 'ഒരു സെൽഫി എടുക്കൂ. {event}-ലെ എല്ലാ ഫോട്ടോകളും പരിശോധിച്ച്, നിങ്ങളുള്ളവ മാത്രം ProfStudio കാണിച്ചുതരും.',

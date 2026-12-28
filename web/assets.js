@@ -208,6 +208,10 @@
     c.beginPath(); c.moveTo(804, 1218); c.lineTo(824, 1232); c.lineTo(804, 1246); c.closePath(); fill(c, on ? body : YELLOW);
     c.drawImage(A.qr, 836, 1176, 136, 136);
   }
+  function address(c, y, color, x = 96, align = 'left') {     // who is behind it, at the bottom of every reel frame
+    text(c, 'MSM Keralam State Committee', x, y, 28, 700, color, { align, font: SANS });
+    text(c, 'Mujahid Centre, 5th Floor CD Tower, Calicut-4', x, y + 31, 24, 400, color, { align, font: SANS });
+  }
   function person(c, x, y, h, color) {                     // someone seen from behind; y is the ground
     const k = h / 100;
     c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = color;
@@ -218,88 +222,76 @@
     c.restore();
   }
   const POSTER = [
-    { id: 'poster-algorithm', name: 'Break the pattern',
-      draw(c) {
-        c.fillStyle = GREEN; c.fillRect(0, 0, 1080, 1350);
-        // everything follows the same pattern, until one turns: its neighbours feel it first
-        const S = 120, hx = 780, hy = 744;
-        for (let r = 0; r < 5; r++) for (let q = -1; q < 10; q++) {
-          const x = q * S + 60, y = 504 + r * S;
-          if (x === hx && y === hy) continue;
-          const d = Math.hypot(x - hx, y - hy) / S, near = Math.max(0, 1 - (d - 1) / 2.6);
-          shape(c, x, y, 84, 118 * near * near * (x < hx ? 1 : -1), mix([[24, 121, 76], [57, 181, 74], [141, 198, 63]], near * 0.95));
-        }
-        shape(c, hx, hy, 104, 180, YELLOW);
-        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
-        text(c, 'Beyond the', 108, 300, 76, 400, WHITE);
-        text(c, 'ALGORITHM', 108, 404, 118, 700, WHITE);
-        header(c, 'green'); footer(c, 'yellow');
-      } },
-    { id: 'poster-revelation', name: 'Towards the light',
-      draw(c) {
-        c.fillStyle = '#00301b'; c.fillRect(0, 0, 1080, 1350);
-        // the logo's shape as a hall of doorways, each one brighter
-        const N = 11, stops = [[0, 62, 35], [0, 104, 56], [0, 148, 68], [57, 181, 74], [141, 198, 63], [255, 221, 0], [255, 246, 178]];
-        for (let i = 0; i < N; i++) {
-          const k = (1 - i / N) ** 1.25, r = 70 + 470 * k, top = 960 - (190 + 392 * k);
-          c.beginPath(); c.moveTo(540 - r, 960); c.lineTo(540 - r, top + r); c.arc(540, top + r, r, Math.PI, 0); c.lineTo(540 + r, 960); c.closePath();
-          fill(c, mix(stops, i / (N - 1)));
-        }
-        // light on the floor, widening into the yellow field
-        c.beginPath(); c.moveTo(462, 930); c.lineTo(618, 930); c.lineTo(760, 962); c.lineTo(320, 962); c.closePath(); fill(c, YELLOW);
-        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
-        const g = c.createLinearGradient(0, 950, 0, 1000); g.addColorStop(0, 'rgba(0,104,56,.55)'); g.addColorStop(1, 'rgba(0,104,56,0)');
-        c.beginPath(); c.moveTo(528, 950); c.lineTo(552, 950); c.lineTo(574, 1000); c.lineTo(506, 1000); c.closePath(); fill(c, g);
-        person(c, 540, 952, 132, '#00301b');
-        text(c, 'Guided by', 108, 278, 60, 400, WHITE);
-        text(c, 'REVELATION', 108, 364, 98, 700, YELLOW);
-        header(c, 'green'); footer(c, 'yellow');
-      } },
-    { id: 'poster-path', name: 'The right path',
-      draw(c) {
-        c.fillStyle = GREEN; c.fillRect(0, 0, 1080, 1350);
-        const cx = 780, cy = 740, rad = (a) => a * Math.PI / 180;
-        const pt = (r, a) => [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))];
-        // walls: [radius, the gaps in it]; stubs close the corridors that lead nowhere
-        c.lineWidth = 9; c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.4)';
-        for (const [r, gaps] of [[400, [285]], [340, [250, 20]], [280, [330, 110]], [220, [200, 20]], [160, [60, 290]], [100, [160]]]) {
-          const g = gaps.slice().sort((a, b) => a - b), half = 33 / r * 180 / Math.PI;
-          g.forEach((a, i) => { c.beginPath(); c.arc(cx, cy, r, rad(a + half), rad((g[i + 1] ?? g[0] + 360) - half)); c.stroke(); });
-        }
-        for (const [r, a] of [[340, 268], [280, 232], [280, 350], [220, 346], [220, 184], [160, 218], [160, 40], [100, 42], [100, 180], [340, 60]]) {
-          c.beginPath(); c.moveTo(...pt(r, a)); c.lineTo(...pt(r + 60, a)); c.stroke();
-        }
-        // the one way through, growing out of the yellow field
-        c.lineWidth = 27; c.lineJoin = 'round'; c.strokeStyle = YELLOW; c.beginPath();
-        c.arc(cx, cy, 370, rad(137), rad(250)); c.arc(cx, cy, 310, rad(250), rad(330)); c.arc(cx, cy, 250, rad(330), rad(200), true);
-        c.arc(cx, cy, 190, rad(200), rad(60), true); c.arc(cx, cy, 130, rad(60), rad(160)); c.lineTo(...pt(60, 160)); c.stroke();
-        circle(c, cx, cy, 82); fill(c, YELLOW); c.drawImage(A.mark, cx - 72, cy - 72, 144, 144);
-        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
-        [['To the', 400], ['Right Goal', 700], ['Through the', 400], ['Right Path', 700]].forEach(([s, w], i) => text(c, s, 108, 298 + i * 68, 56, w, w === 700 ? YELLOW : WHITE));
-        header(c, 'green'); footer(c, 'yellow');
-      } },
-    { id: 'poster-rings', name: 'Thirty rings',
+    { id: 'poster-settings', name: 'Change your settings',
       draw(c) {
         c.fillStyle = YELLOW; c.fillRect(0, 0, 1080, 1350);
-        // a tree with one ring for every edition
-        const cx = 800, cy = 662, ring = (n) => {
-          c.beginPath();
-          for (let a = 0; a <= 360; a += 2) {
-            const t = a * Math.PI / 180, r = n * 13 * (1 + 0.035 * Math.sin(2 * t + 0.6) + 0.022 * Math.sin(3 * t + 2) + 0.007 * Math.sin(7 * t + n * 0.35)) + 1.6 * Math.sin(n * 2.4);
-            c[a ? 'lineTo' : 'moveTo'](cx + r * Math.cos(t), cy + r * 0.98 * Math.sin(t));
-          }
-          c.closePath();
+        text(c, 'Change your', 108, 300, 78, 400, GREEN);
+        text(c, 'settings.', 108, 384, 88, 700, GREEN);
+        // two switches: the algorithm off, revelation on
+        const row = (y, bg, small, big, on) => {
+          rect(c, 84, y, 912, 220, 62); fill(c, bg);
+          text(c, small, 136, y + 86, 44, 400, on ? GREEN : '#6d7a3a');
+          text(c, big, 134, y + 164, 82, on ? 700 : 400, on ? GREEN : '#6d7a3a', { max: 500 });
+          rect(c, 668, y + 38, 280, 144, 71.5); fill(c, on ? GREEN : '#c4bd6a');
+          circle(c, on ? 876 : 740, y + 110, 58); fill(c, on ? YELLOW : '#f7f1c4');
+          if (on) c.drawImage(A.mark, 876 - 52, y + 58, 104, 104);
         };
-        for (let n = 30; n > 0; n--) {
-          ring(n);
-          c.lineWidth = n === 30 ? 20 : 3.4 + 2.6 * Math.abs(Math.sin(n * 1.9));
-          c.strokeStyle = n === 30 ? GREEN : mix([[0, 104, 56], [0, 148, 68], [57, 181, 74]], (n % 5) / 5); c.stroke();
-        }
-        circle(c, cx, cy, 6); fill(c, GREEN);
-        [['30 rings.', 700], ['30 editions.', 700], ['One path.', 400]].forEach(([s, w], i) => text(c, s, 108, 306 + i * 68, 56, w, GREEN));
+        row(440, PALE, 'Follow the', 'Algorithm', false);
+        row(684, WHITE, 'Guided by', 'Revelation', true);
         c.fillStyle = GREEN; c.fillRect(0, 960, 1080, 390);
-        text(c, '30', 100, 966, 370, 700, GREEN, { max: 310 });
         header(c, 'yellow'); footer(c, 'green');
+      } },
+    { id: 'poster-chat', name: 'Group chat',
+      draw(c) {
+        c.fillStyle = '#00472a'; c.fillRect(0, 0, 1080, 1350); texture(c, 'monoW', 540, 600, 1300, 0.035);
+        const who = (x, y, bg, fg) => { circle(c, x, y, 40); fill(c, bg); circle(c, x, y - 15, 9.5); fill(c, fg); shape(c, x, y + 14, 27, 180, fg); };
+        const said = (y, h, w, lines, bg, fg) => { rect(c, 172, y, w, h, [46, 46, 46, 10]); fill(c, WHITE); lines.forEach(([t, wt], i) => text(c, t, 212, y + 64 + i * 60, 50, wt, INK)); who(120, y + h - 40, bg, fg); };
+        said(238, 158, 572, [['Where will you be on', 400], ['8, 9, 10 January?', 700]], '#8DC63F', GREEN);
+        said(420, 98, 470, [['Trip? Exam prep?', 400]], '#D7DF23', '#009444');
+        // your answer
+        rect(c, 330, 548, 666, 214, [62, 62, 14, 62]); fill(c, YELLOW);
+        text(c, 'Profcon.', 382, 692, 138, 700, GREEN, { max: 560 });
+        c.lineWidth = 6; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = GREEN;
+        for (const x of [898, 918]) { c.beginPath(); c.moveTo(x, 728); c.lineTo(x + 10, 738); c.lineTo(x + 30, 714); c.stroke(); }
+        said(794, 98, 382, [['Wait for me.', 700]], '#39B54A', WHITE);
+        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
+        header(c, 'green'); footer(c, 'yellow');
+      } },
+    { id: 'poster-recharge', name: 'Recharge',
+      draw(c) {
+        c.fillStyle = YELLOW; c.fillRect(0, 0, 1080, 1350);
+        text(c, 'Your phone is charged.', 108, 300, 72, 400, GREEN, { max: 864 });
+        text(c, 'Are you?', 108, 396, 104, 700, GREEN);
+        // one bar left, and the three days that fill the rest
+        rect(c, 108, 452, 822, 356, 92); fill(c, GREEN);
+        rect(c, 132, 476, 774, 308, 70); fill(c, YELLOW);
+        rect(c, 944, 560, 30, 140, [8, 15, 15, 8]); fill(c, GREEN);
+        rect(c, 156, 500, 168, 260, 48); fill(c, GREEN);
+        EVENT.days.forEach((d, i) => {
+          rect(c, 342 + i * 182, 500, 168, 260, 48); fill(c, PALE);
+          c.save(); c.lineWidth = 5; c.setLineDash([15, 13]); c.lineCap = 'round'; c.strokeStyle = '#009444'; rect(c, 345 + i * 182, 503, 162, 254, 45); c.stroke(); c.restore();
+          text(c, d, 426 + i * 182, 664, 104, 700, GREEN, { align: 'center' });
+        });
+        text(c, 'Three days to ', 108, 892, 56, 400, GREEN);
+        c.font = `400 56px ${FONT}`; text(c, 'recharge.', 108 + c.measureText('Three days to ').width, 892, 56, 700, GREEN);
+        c.fillStyle = GREEN; c.fillRect(0, 960, 1080, 390);
+        header(c, 'yellow'); footer(c, 'green');
+      } },
+    { id: 'poster-weekend', name: 'Your weekend is booked',
+      draw(c) {
+        c.fillStyle = GREEN; c.fillRect(0, 0, 1080, 1350);
+        text(c, 'Your weekend', 108, 300, 78, 400, WHITE);
+        text(c, 'is booked.', 108, 386, 88, 700, YELLOW);
+        // one tall card for each day, with a quarter arc from the quilt
+        [['Friday', YELLOW, '#8DC63F', GREEN], ['Saturday', WHITE, '#D7DF23', '#009444'], ['Sunday', '#D7DF23', YELLOW, GREEN]].forEach(([day, bg, outer, inner], i) => {
+          const x = 108 + i * 296, y = 440, w = 272, h = 470, ax = i === 1 ? x + w : x;
+          c.save(); rect(c, x, y, w, h, 56); fill(c, bg); c.clip();
+          circle(c, ax, y + h, 236); fill(c, outer); circle(c, ax, y + h, 128); fill(c, inner); c.restore();
+          text(c, day, x + 36, y + 70, 44, 400, GREEN);
+          text(c, EVENT.days[i], x + 30, y + 208, 164, 700, GREEN, { max: 214 });
+        });
+        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
+        header(c, 'green'); footer(c, 'yellow');
       } },
     { id: 'poster-search', name: 'Search',
       draw(c) {
@@ -518,6 +510,7 @@
         poly(c, [[68, 394], [1012, 458], [1016, 1282], [72, 1294]], [104, 104, 110, 18]); punch(c);
         dates(c, 96, 1378, 96, 'yellow');
         sticker(c, 720, 1424, 384);
+        address(c, 1640, INK);
       } },
     { id: 'reel-wave', name: 'Wave', use: 'use_any', win: [0, 0, 1080, 1330],
       draw(c) {
@@ -528,7 +521,8 @@
         wave(1676); const g = c.createLinearGradient(0, 1700, 1080, 1700); g.addColorStop(0, GREEN); g.addColorStop(1, '#009444'); fill(c, g);
         lockup(c, 'color', 96, 1336, 500);
         dates(c, 650, 1346, 82, 'yellow');
-        pair(c, [['To the ', 400], ['Right Goal', 700], [', through the ', 400], ['Right Path', 700]], 96, 1606, 40, GREEN);
+        pair(c, [['To the ', 400], ['Right Goal', 700], [', through the ', 400], ['Right Path', 700]], 96, 1580, 40, GREEN);
+        address(c, 1654, INK);
       } },
     { id: 'reel-countdown', name: 'Countdown', use: 'use_wide', win: [96, 1060, 888, 520],
       draw(c) {
@@ -542,6 +536,7 @@
         rect(c, 84, 1048, 912, 544, [68, 68, 68, 16]); fill(c, YELLOW);
         rect(c, 96, 1060, 888, 520, [58, 58, 58, 10]); punch(c);
         text(c, `8–10 January 2027, Malappuram`, 540, 1668, 40, 600, WHITE, { align: 'center', font: SANS });
+        address(c, 1744, WHITE, 540, 'center');
       } },
     { id: 'reel-theme', name: 'Theme', use: 'use_full', win: [0, 0, 1080, 1920],
       draw(c) {
@@ -552,6 +547,7 @@
           .reduce((y, [s, w, z]) => { text(c, s, 96, y + z * 0.86, z, w, WHITE); return y + z * 1.02; }, 930);
         lockup(c, 'yellow', 96, 1432, 480);
         dates(c, 640, 1436, 80, 'green');
+        address(c, 1674, WHITE);
       } },
     { id: 'reel-ring', name: 'Ring', use: 'use_face', win: [190, 510, 700, 700],
       draw(c) {
@@ -560,9 +556,10 @@
         circle(c, 540, 860, 357); fill(c, YELLOW);
         circle(c, 540, 860, 342); punch(c);
         partners(c, 'yellow');
-        c.fillStyle = GREEN; c.fillRect(0, 1700, 1080, 220);
+        c.fillStyle = GREEN; c.fillRect(0, 1790, 1080, 130);
         wordmark(c, 'color', 96, 1440, 440);
         dates(c, 640, 1440, 88, 'yellow');
+        address(c, 1694, INK);
       } },
     { id: 'reel-speaker', name: 'Speaker', use: 'use_speaker', win: [0, 0, 1080, 1920],
       fields: [['name', 'field_name', 'Speaker name', 40], ['role', 'field_role', 'Topic or designation', 60]],
@@ -575,6 +572,7 @@
         text(c, f.name, 120, f.role ? -8 : 28, 92, 800, GREEN, { max: 750 });
         text(c, f.role, 122, 70, 48, 400, INK, { max: 750, font: SANS });
         c.restore();
+        address(c, 1640, WHITE);
       } },
     { id: 'reel-glass', name: 'Glass', use: 'use_any', win: [48, 190, 984, 1290],
       pane: (c) => rect(c, 120, 1376, 840, 188, 93),
@@ -589,7 +587,8 @@
         c.drawImage(A.mark, 154, 1410, 120, 120);
         text(c, 'Beyond the Algorithm', 314, 1460, 58, 700, GREEN, { max: 590 });
         text(c, 'Guided by Revelation', 314, 1520, 44, 400, '#26352c', { max: 590 });
-        lockup(c, 'color', 320, 1630, 440);
+        lockup(c, 'color', 320, 1616, 440);
+        address(c, 1816, INK, 540, 'center');
       } },
     { id: 'reel-motto', name: 'Right path', use: 'use_any', win: [96, 560, 888, 770],
       draw(c) {
@@ -608,6 +607,7 @@
         c.beginPath(); c.moveTo(912, 496); c.lineTo(942, 540); c.lineTo(980, 504); c.stroke();
         lockup(c, 'yellow', 96, 1420, 480);
         dates(c, 640, 1420, 86, 'green');
+        address(c, 1668, WHITE);
       } },
     { id: 'reel-session', name: 'Session', use: 'use_session', win: [96, 806, 888, 580],
       fields: [['title', 'field_title', 'Session title', 60], ['info', 'field_info', 'Speaker, day and time', 60]],
@@ -622,6 +622,7 @@
         c.lineWidth = 8; c.strokeStyle = WHITE; rect(c, 96, 816, 888, 564, [20, 90, 90, 90]); c.stroke();
         lockup(c, 'yellow', 96, 1446, 480);
         dates(c, 640, 1446, 86, 'green');
+        address(c, 1694, WHITE);
       } },
     { id: 'reel-arch', name: 'Arch', use: 'use_person', win: [170, 424, 740, 906],
       draw(c) {
@@ -635,6 +636,7 @@
         arch(370, 432); punch(c);
         lockup(c, 'color', 96, 1408, 480);
         dates(c, 640, 1408, 86, 'yellow');
+        address(c, 1656, INK);
       } },
   ];
   POSTER.forEach((x) => Object.assign(x, { kind: 'poster', ready: true, W: 1080, H: 1350 }));

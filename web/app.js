@@ -260,7 +260,10 @@
     views.forEach((v) => $(`#view-${v}`).classList.toggle('on', v === tab));
     const navTab = tab === 'person' ? 'people' : tab === 'livehub' ? 'live' : tab;
     $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === navTab));
+    const at = tab === 'assets' && arg === 'reels' ? '#/assets/reels' : `#/${tab}`;
+    $$('#menu a').forEach((a) => (a.getAttribute('href') === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (keep && same) return;
+    if (!same && !team()) window.scrollTo(0, 0);        // every public page starts at its yellow band
     if (tab === 'photos') { if (!S.all.length) loadGallery(); else requestAnimationFrame(renderGallery); }
     if (tab === 'people') loadPeople();
     if (tab === 'person') loadPerson(+arg);
@@ -1164,7 +1167,6 @@
     $('#logoutBtn').hidden = false;
     $('#tabs [data-tab="live"]').hidden = !feat('live');
     const ev = st.event || 'Profcon';
-    $('#eventName').textContent = ev;
     I18N.vars({ event: ev });
   }
 
@@ -1299,6 +1301,11 @@
   I18N.apply();
   renderSaved();
   window.addEventListener('hashchange', route);
+  const onScroll = () => {      // like the home page: the logo steps aside, and the button turns yellow over green
+    $('.top').classList.toggle('away', window.scrollY > 40);
+    $('.top').classList.toggle('dark', $$('.sec.green, .foot').some((s) => { const b = s.getBoundingClientRect(); return b.height && b.top < 40 && b.bottom > 48; }));
+  };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   poll().then(() => {
     S.routed = true;
     route();

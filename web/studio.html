@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ProfStudio · Find your photos</title>
 <meta name="description" content="Take a selfie and find every event photo you are in.">
-<meta name="theme-color" content="#006838">
+<meta name="theme-color" content="#FFDD00">
 <link rel="icon" href="img/mark.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ProfStudio">
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preload" href="fonts/ARG-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="public">
 <header class="top">
-  <a class="brand" href="./" aria-label="Profcon home">
-    <img src="img/mark.svg" alt="" class="brand-mark">
-    <span class="brand-name">Prof<b>Studio</b></span>
-    <span class="brand-event" id="eventName">Profcon</span>
-  </a>
-  <nav class="tabs" id="tabs">
+  <a class="logo" href="./" aria-label="Home"><img src="img/home/lockup.svg" alt="30th MSM Profcon" width="164" height="50"></a>
+  <nav class="glass menu public-only" id="menu" aria-label="Main">
+    <a href="#/assets" data-i18n="menu_dp">Profile pictures</a><a href="#/assets/reels" data-i18n="menu_reels">Reel frames</a><a href="./#stories" class="opt" data-i18n="menu_stories">Stories</a><a href="sticker.html" class="opt" data-i18n="menu_stickers">Stickers</a><a href="#/findme" data-i18n="menu_find">Find my photos</a><a href="#/highlights" data-i18n="tab_highlights">Highlights</a><a href="#/programme" data-i18n="tab_programme">Programme</a>
+  </nav>
+  <nav class="tabs" id="tabs" aria-label="Team">
     <a href="#/photos" data-tab="photos" class="team-only">Photos</a>
     <a href="#/people" data-tab="people" class="team-only">People</a>
     <a href="#/findme" data-tab="findme" class="tab-cta" data-i18n="tab_find">Find me</a>
@@ -36,12 +36,11 @@
     <button class="job" id="jobPill" hidden>
       <span class="spinner"></span><span id="jobText">Indexing</span>
     </button>
-    <button class="btn small ghost" id="installBtn" hidden data-i18n="install">Install app</button>
-    <button class="btn small ghost public-only lang-btn" id="langBtn" data-i18n="lang_switch">മലയാളം</button>
+    <button class="glass public-only lang-btn" id="langBtn" data-i18n="lang_switch">മലയാളം</button>
     <button class="icon-btn admin-only" id="shareBtn" title="Open on phones">
       <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" fill="currentColor"/></svg>
     </button>
-    <button class="btn small ghost public-only" id="loginBtn" data-i18n="login">Team login</button>
+    <a class="btn small primary public-only pass" href="https://profcon.msmkerala.in/register" data-i18n="menu_pass">Get my pass</a>
     <button class="btn small ghost team-only logout-only" id="logoutBtn" hidden>Log out</button>
   </div>
 </header>
@@ -109,11 +108,10 @@
   </section>
 
   <!-- FIND ME (public) -->
-  <section class="view" id="view-findme">
+  <section class="view page" id="view-findme">
     <div class="findme">
-      <div class="findme-card" id="findmeStart">
-        <img src="img/mark.svg" class="findme-mark" alt="">
-        <h1 data-i18n="find_title">Find your photos</h1>
+      <div class="band tall" id="findmeStart"><div class="band-in"><div class="band-text">
+        <h1 data-i18n-html="find_h"><span>Find your</span> photos</h1>
         <p data-i18n="find_lead">Take a selfie.</p>
         <div class="findme-actions">
           <label class="btn primary big">
@@ -127,7 +125,7 @@
         </div>
         <p class="fine"><span data-i18n="fine"></span> <a href="#" class="privacy-link" data-i18n="privacy_link">How your photo is used</a></p>
         <a class="btn small ghost my-saved" id="mySaved" hidden data-i18n="my_saved">Open my saved photos</a>
-      </div>
+      </div><img class="quilt" src="img/home/quilt-find.svg" alt="" width="412" height="412"></div></div>
       <div class="findme-result" id="findmeResult" hidden>
         <div class="selfie-wrap">
           <div class="selfie-frame" id="selfieFrame"><img id="selfieImg" alt=""></div>
@@ -159,7 +157,7 @@
   </section>
 
   <!-- SHARED LINK (public) -->
-  <section class="view" id="view-shared">
+  <section class="view page plain" id="view-shared">
     <div class="bar">
       <div class="bar-left"><h1 class="h" id="sharedTitle"></h1></div>
       <div class="bar-right"><a class="btn small primary" href="#/findme" data-i18n="find_mine">Find my own photos</a></div>
@@ -170,41 +168,54 @@
   </section>
 
   <!-- HIGHLIGHTS (public: the photos the media team picked) -->
-  <section class="view" id="view-highlights">
-    <div class="bar">
-      <div class="bar-left"><h1 class="h" data-i18n="highlights_title">Highlights</h1></div>
-      <div class="bar-right"><a class="btn small primary" href="#/findme" data-i18n="find_mine">Find my own photos</a></div>
-    </div>
-    <div class="hint" data-i18n="highlights_hint">Moments picked by the media team.</div>
+  <section class="view page" id="view-highlights">
+    <div class="band"><div class="band-in"><div class="band-text">
+      <h1 data-i18n-html="highlights_h"><span>The</span> highlights</h1>
+      <p data-i18n="highlights_hint">Moments picked by the media team.</p>
+      <a class="btn primary" href="#/findme" data-i18n="find_mine">Find my own photos</a>
+    </div><img class="quilt" src="img/home/quilt-highlights.svg" alt="" width="412" height="204"></div></div>
+    <div class="body">
     <div class="results-bar" id="hlBar"></div>
     <div class="justified" id="hlGrid"></div>
     <div class="empty" id="hlEmpty" hidden data-i18n="highlights_empty">The media team will add highlights here soon.</div>
+    </div>
   </section>
 
   <!-- ASSET LIBRARY (public): profile pictures and reel frames in the Profcon style -->
-  <section class="view" id="view-assets">
-    <div class="bar">
-      <div class="bar-left"><h1 class="h" data-i18n="assets_title">Asset library</h1></div>
-      <div class="bar-right"><label class="btn small primary"><input type="file" accept="image/*,video/*" id="assetFileAll" class="vh"><span data-i18n="assets_try">Try my photo on all</span></label></div>
-    </div>
-    <p class="hint" data-i18n="assets_hint">Pick a design, add your photo or video, and save it.</p>
-    <h2 class="asset-h" data-i18n="assets_posters">Posters</h2>
-    <p class="hint" data-i18n="assets_posters_hint">Ready to post on Instagram and WhatsApp. Tap one to share or save it.</p>
-    <div class="asset-grid posters" id="posterGrid"></div>
-    <h2 class="asset-h" data-i18n="assets_ready">Ready-made DPs</h2>
-    <p class="hint" data-i18n="assets_ready_hint">No photo needed. Tap one, save it and set it as your WhatsApp DP.</p>
-    <div class="asset-grid dps" id="readyGrid"></div>
-    <h2 class="asset-h" data-i18n="assets_dp">DPs with your photo</h2>
-    <div class="asset-grid dps" id="dpGrid"></div>
-    <h2 class="asset-h" data-i18n="assets_reels">Reel frames</h2>
-    <div class="asset-grid reels" id="reelGrid"></div>
+  <section class="view page" id="view-assets">
+    <div class="band"><div class="band-in"><div class="band-text">
+      <h1 data-i18n-html="assets_h"><span>Asset</span> library</h1>
+      <p data-i18n="assets_hint">Pick a design, add your photo or video, and save it.</p>
+      <label class="btn primary"><input type="file" accept="image/*,video/*" id="assetFileAll" class="vh"><span data-i18n="assets_try">Try my photo on all</span></label>
+    </div><img class="quilt" src="img/home/quilt-assets.svg" alt="" width="412" height="204"></div></div>
+    <div class="sec"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_posters">Posters</h2>
+      <p class="hint" data-i18n="assets_posters_hint">Ready to post on Instagram and WhatsApp. Tap one to share or save it.</p>
+      <div class="asset-grid posters" id="posterGrid"></div>
+    </div></div>
+    <div class="sec tint"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_ready">Ready-made DPs</h2>
+      <p class="hint" data-i18n="assets_ready_hint">No photo needed. Tap one, save it and set it as your WhatsApp DP.</p>
+      <div class="asset-grid dps" id="readyGrid"></div>
+    </div></div>
+    <div class="sec"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_dp">DPs with your photo</h2>
+      <div class="asset-grid dps" id="dpGrid"></div>
+    </div></div>
+    <div class="sec green"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_reels">Reel frames</h2>
+      <div class="asset-grid reels" id="reelGrid"></div>
+    </div></div>
   </section>
 
   <!-- PROGRAMME (public) -->
-  <section class="view" id="view-programme">
-    <div class="programme">
+  <section class="view page" id="view-programme">
+    <div class="band"><div class="band-in"><div class="band-text">
+      <h1 data-i18n-html="programme_h"><span>The</span> programme</h1>
+      <p data-i18n="programme_when">8–10 January 2027. Mankada, Malappuram.</p>
+    </div><div class="days" aria-hidden="true"><b>08</b><b>09</b><b>10</b></div></div></div>
+    <div class="programme body">
       <div class="prog-main">
-        <div class="bar"><div class="bar-left"><h1 class="h" data-i18n="programme">Programme</h1></div></div>
         <div class="now-card" id="nowCard" hidden></div>
         <div id="progList"></div>
       </div>
@@ -224,7 +235,7 @@
   </section>
 
   <!-- LIVE: a session (anyone with its link) or, for the team, making sessions -->
-  <section class="view" id="view-live"></section>
+  <section class="view page" id="view-live"></section>
   <section class="view" id="view-livehub">
     <div class="bar"><div class="bar-left"><h1 class="h">Live sessions</h1></div></div>
     <div class="hint">Online sessions before the event: share a link, people tap it and watch live. Viewers stay hidden; everyone sees how many are watching.</div>
@@ -318,6 +329,13 @@
     </div>
   </section>
 </main>
+<footer class="foot">
+  <div class="foot-in">
+    <img class="foot-logo" src="img/home/lockup-yellow.svg" alt="30th MSM Profcon" width="260" height="80">
+    <p data-i18n-html="foot_note">This is the fun side of Profcon, by the media team. Passes and official news are on <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a>.</p>
+    <nav aria-label="Footer"><a href="https://www.instagram.com/profcon.msm/">Instagram</a><button id="installBtn" hidden data-i18n="install">Install app</button><button class="public-only" id="loginBtn" data-i18n="login">Team login</button></nav>
+  </div>
+</footer>
 
 <!-- VIEWER -->
 <div class="viewer" id="viewer" hidden>

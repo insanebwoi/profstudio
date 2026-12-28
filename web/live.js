@@ -56,7 +56,7 @@
       if (!r.ok) throw new Error(info.detail);
     } catch (e) {
       el.innerHTML = '';
-      el.append(h('div', { class: 'live-lobby' }, h('div', { class: 'live-card' }, h('h1', {}, t('live_invalid')), h('p', { class: 'sub' }, e.message || ''))));
+      el.append(h('div', { class: 'live-lobby' }, h('div', { class: 'live-card' }, h('h1', {}, t('live_invalid')), e.message && e.message !== t('live_invalid') ? h('p', { class: 'sub' }, e.message) : null)));
       return;
     }
     L.info = info;

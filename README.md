@@ -13,6 +13,8 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 
 `/sticker.html` (`sticker.js`) makes square stickers with a face and a name: five designs, as a picture or a 6 second video.
 
+Every page shares the look of the home page. The studio's version is the last block of `app.css`: visitors get the home header, a yellow band with a quilt picture (`img/home/quilt-*.svg`) and the green footer (install and team login are there); the team gets a solid bar with its tabs.
+
 The Stories section on the home page has five Instagram stories (`web/img/stories`, a full size .jpg and a small .webp each); "Put yourself in Profcon" takes the visitor's photo. Five more are animated, drawn live by `web/story.js`; the .mp4 files are the same 15 seconds, fetched only to save or share.
 
 Today's DP on the home page (`web/today.js`) is a different ready-made picture for every day of the countdown, each event day and afterwards; it changes at midnight India time. On your own computer, `/?day=5` shows the picture for five days to go (0 to -2 are the event days, -3 is after). The Invite a friend buttons open WhatsApp with the message in `invite()`.
