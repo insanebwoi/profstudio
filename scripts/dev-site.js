@@ -23,7 +23,7 @@ if (!process.env.PROFSTUDIO_PASS && fs.existsSync('.env')) {
 }
 const api = require(path.join(ROOT, 'api/index.js'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.otf': 'font/otf', '.onnx': 'application/octet-stream', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+  '.otf': 'font/otf', '.woff': 'font/woff', '.onnx': 'application/octet-stream', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');

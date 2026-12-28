@@ -26,6 +26,7 @@
     <a href="#/people" data-tab="people" class="team-only">People</a>
     <a href="#/findme" data-tab="findme" class="tab-cta" data-i18n="tab_find">Find me</a>
     <a href="#/highlights" data-tab="highlights" data-i18n="tab_highlights">Highlights</a>
+    <a href="#/assets" data-tab="assets" data-i18n="tab_assets">Assets</a>
     <a href="#/programme" data-tab="programme" data-i18n="tab_programme">Programme</a>
     <a href="#/live" data-tab="live" class="team-only">Live</a>
     <a href="#/dashboard" data-tab="dashboard" class="team-only">Dashboard</a>
@@ -178,6 +179,25 @@
     <div class="results-bar" id="hlBar"></div>
     <div class="justified" id="hlGrid"></div>
     <div class="empty" id="hlEmpty" hidden data-i18n="highlights_empty">The media team will add highlights here soon.</div>
+  </section>
+
+  <!-- ASSET LIBRARY (public): profile pictures and reel frames in the Profcon style -->
+  <section class="view" id="view-assets">
+    <div class="bar">
+      <div class="bar-left"><h1 class="h" data-i18n="assets_title">Asset library</h1></div>
+      <div class="bar-right"><label class="btn small primary"><input type="file" accept="image/*,video/*" id="assetFileAll" class="vh"><span data-i18n="assets_try">Try my photo on all</span></label></div>
+    </div>
+    <p class="hint" data-i18n="assets_hint">Pick a design, add your photo or video, and save it.</p>
+    <h2 class="asset-h" data-i18n="assets_posters">Posters</h2>
+    <p class="hint" data-i18n="assets_posters_hint">Ready to post on Instagram and WhatsApp. Tap one to share or save it.</p>
+    <div class="asset-grid posters" id="posterGrid"></div>
+    <h2 class="asset-h" data-i18n="assets_ready">Ready-made DPs</h2>
+    <p class="hint" data-i18n="assets_ready_hint">No photo needed. Tap one, save it and set it as your WhatsApp DP.</p>
+    <div class="asset-grid dps" id="readyGrid"></div>
+    <h2 class="asset-h" data-i18n="assets_dp">DPs with your photo</h2>
+    <div class="asset-grid dps" id="dpGrid"></div>
+    <h2 class="asset-h" data-i18n="assets_reels">Reel frames</h2>
+    <div class="asset-grid reels" id="reelGrid"></div>
   </section>
 
   <!-- PROGRAMME (public) -->
@@ -427,6 +447,28 @@
   </div>
 </div>
 
+<div class="modal" id="assetModal" role="dialog" aria-modal="true" aria-labelledby="assetName" hidden>
+  <div class="modal-card asset-maker">
+    <div class="asset-stage"><canvas id="assetCanvas" width="1080" height="1080"></canvas></div>
+    <div class="asset-side">
+      <h2 id="assetName"></h2>
+      <label class="btn yellow" id="assetPick"><input type="file" accept="image/*" id="assetFile" class="vh"><span id="assetPickText" data-i18n="asset_pick_photo">Choose a photo</span></label>
+      <div id="assetFields" class="asset-fields"></div>
+      <div id="assetTune" hidden>
+        <label class="asset-zoom"><span data-i18n="asset_zoom">Zoom</span><input type="range" id="assetZoom" min="1" max="3" step="0.01" value="1"></label>
+        <p class="sub" data-i18n="asset_drag">Drag the picture to move it.</p>
+      </div>
+      <button class="btn primary" id="assetVideo" hidden data-i18n="asset_make_video">Make video</button>
+      <button class="btn primary" id="assetShare" hidden data-i18n="share">Share</button>
+      <button class="btn ghost" id="assetSave" hidden data-i18n="save_image">Save image</button>
+      <div id="assetBar" aria-live="polite" hidden><div class="progress"><div></div></div><p class="sub" id="assetMsg"></p></div>
+      <button class="btn ghost" id="assetPng" hidden data-i18n="asset_png">Download frame (PNG)</button>
+      <p class="sub" id="assetPngNote" hidden data-i18n="asset_png_note">Transparent. Put it on top of your clip in CapCut, InShot or VN.</p>
+      <button class="btn ghost" data-asset-close data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="privacyModal" hidden>
   <div class="modal-card wide left">
     <h2 data-i18n="privacy_title">Your privacy</h2>
@@ -441,6 +483,8 @@
 <script src="media.js"></script>
 <script src="scan.js"></script>
 <script src="live.js"></script>
+<script src="assets.js"></script>
+<script src="nav.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

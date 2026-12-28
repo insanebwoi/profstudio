@@ -225,7 +225,7 @@
   }
 
   // ------------------------------------------------------------ routing
-  const views = ['photos', 'people', 'person', 'findme', 'highlights', 'programme', 'shared', 'live', 'livehub', 'dashboard', 'studio'];
+  const views = ['photos', 'people', 'person', 'findme', 'highlights', 'assets', 'programme', 'shared', 'live', 'livehub', 'dashboard', 'studio'];
   const teamViews = new Set(['photos', 'people', 'person', 'dashboard', 'livehub']);
   function route() {
     const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
@@ -267,6 +267,7 @@
     if (tab === 'studio') renderStudio();
     if (tab === 'dashboard') loadDashboard();
     if (tab === 'highlights' && !same) loadHighlights();
+    if (tab === 'assets' && !same) Assets.show(arg);
     if (tab === 'programme') renderProgramme();
     if (tab === 'livehub') Live.hub($('#liveHub'), feat('live'));
     if (tab === 'shared' && !same) loadShared(arg);
@@ -606,7 +607,7 @@
   $('#vDownload').onclick = () => V.photo && downloadOne(V.photo);
   $('#vCard').onclick = () => V.photo && openCard(S.simple ? S.simple.items : [V.photo], V.photo.id);
   document.addEventListener('keydown', (e) => {
-    if ($('#viewer').hidden) { if (e.key === 'Escape') $$('.modal').forEach((m) => (m.hidden = true)); return; }
+    if ($('#viewer').hidden) { if (e.key === 'Escape') $$('.modal:not(#assetModal)').forEach((m) => (m.hidden = true)); return; }
     if (e.key === 'Escape') closeViewer();
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
@@ -1045,7 +1046,7 @@
     btn.disabled = false;
   };
   $('#logoutBtn').onclick = async () => { await post('api/logout'); location.hash = '#/findme'; location.reload(); };
-  $$('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m || e.target.dataset.close != null) m.hidden = true; }));
+  $$('.modal:not(#assetModal)').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m || e.target.dataset.close != null) m.hidden = true; }));
   $('#langBtn').onclick = () => {
     I18N.set(I18N.lang === 'ml' ? 'en' : 'ml');
     if (S.findItems) showFind(S.findItems);
@@ -1294,7 +1295,7 @@
     } catch (err) { $('#fbMsg').textContent = err.message; }
   };
 
-  window.PS = { toast, hit, site };       // used by live.js
+  window.PS = { toast, hit, site, saveBlob };       // used by live.js and assets.js
   I18N.apply();
   renderSaved();
   window.addEventListener('hashchange', route);

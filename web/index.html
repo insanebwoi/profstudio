@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>30th Profcon · 8–10 January 2027 · Mankada, Malappuram</title>
-<meta name="description" content="The Professional Students' International Conference by MSM Kerala. Beyond the Algorithm. Guided by Revelation. 8 to 10 January 2027 at Khayaal Palace, Mankada, Malappuram.">
+<title>ProfStudio · Put yourself in Profcon</title>
+<meta name="description" content="Make your Profcon DP, frame your reel, find your photos, make a sticker. The fun side of the 30th Profcon, 8 to 10 January 2027, Mankada.">
 <meta name="theme-color" content="#FFDD00">
-<meta property="og:title" content="30th Profcon · 8–10 January 2027">
-<meta property="og:description" content="Beyond the Algorithm. Guided by Revelation. Khayaal Palace, Mankada, Malappuram.">
+<meta property="og:title" content="Put yourself in Profcon">
+<meta property="og:description" content="Make your DP, frame your reel, find your photos.">
+<meta property="og:image" content="https://msmprofstudio.vercel.app/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <!-- the photo studio used to live here: old links (#/findme, #/s/…, #/live/…) go on working -->
 <script>if (/^#\//.test(location.hash)) location.replace('studio.html' + location.hash);</script>
 <link rel="icon" href="img/mark.svg">
@@ -19,37 +22,99 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <a class="msm" href="#main" aria-label="30th Profcon, top of page"><img src="img/home/msm-green.svg" alt="MSM Keralam" width="92" height="52"></a>
+  <a class="logo" href="#main" aria-label="ProfStudio, top of page"><img src="img/home/lockup.svg" alt="30th MSM Profcon" width="164" height="50"></a>
   <nav class="glass menu" aria-label="Main">
-    <a href="#path">Campus visits</a><a href="#theme">Theme</a><a href="#about">About</a><a href="#photos">Photos</a>
+    <a href="studio.html#/assets">Profile pictures</a><a href="studio.html#/assets/reels">Reel frames</a><a href="#stories">Stories</a><a href="sticker.html">Stickers</a><a href="studio.html#/findme">Find my photos</a><a href="studio.html#/highlights">Highlights</a><a href="studio.html#/programme">Programme</a>
   </nav>
-  <a class="btn small" href="https://profcon.msmkerala.in/register">Take a delegate pass</a>
+  <a class="btn small" href="https://profcon.msmkerala.in/register">Get my pass</a>
 </header>
 
 <main id="main">
-  <!-- hero + campus visits share one yellow field, crossed by one road -->
-  <div class="journey" id="journey">
-    <svg class="road" id="road" aria-hidden="true"></svg>
-
-    <section class="hero" aria-label="30th Profcon">
-      <h1 class="lockup" id="lockup" aria-label="30th MSM Profcon, Professional Students International Conference"></h1>
-      <div class="hero-body">
-        <p class="theme-line"><span>Beyond the</span> Algorithm <span>Guided by</span> Revelation</p>
-        <div class="hero-facts">
-          <p class="when"><span class="sr">8, 9 and 10 </span><span class="my">January 2027</span><span class="days" aria-hidden="true"><b>08</b><b>09</b><b>10</b></span></p>
-          <p class="where"><b>Mankada</b> Malappuram</p>
+  <!-- hero: the quilt. The ring in the middle makes your DP, the tiles around it are everything else -->
+  <section class="play" aria-labelledby="play-h">
+    <div class="play-in">
+      <div class="play-text">
+        <h1 id="play-h"><span>Put yourself in</span> Profcon</h1>
+        <p class="play-sub">Add your photo to the ring and it’s your new DP. Then frame a reel, post a story, find your photos or make a sticker.</p>
+      </div>
+      <div class="board" id="board">
+        <i class="arc" style="--r:0deg" aria-hidden="true"></i>
+        <a class="t g5" href="studio.html#/findme" data-i="find"><b>Photos</b></a>
+        <a class="t g3" href="studio.html#/assets/reels" data-i="reel"><b>Reels</b></a>
+        <i class="arc b" style="--r:90deg" aria-hidden="true"></i>
+        <a class="t g1" href="#path" data-i="road"><b>Campuses</b></a>
+        <div class="dp" id="dp">
+          <canvas id="dpc" width="1080" height="1080" role="img" aria-label="Preview of your Profcon profile picture"></canvas>
+          <label class="add" id="add"><input type="file" accept="image/*" id="file"><span>Add my photo</span></label>
         </div>
-        <div class="acts">
-          <a class="btn" href="https://profcon.msmkerala.in/register">Take a delegate pass</a>
-          <span class="left" id="daysLeft" hidden></span>
+        <a class="t g6" href="studio.html#/highlights" data-i="ring"><b>Highlights</b></a>
+        <a class="t g6" href="https://profcon.msmkerala.in/register" data-i="pass"><b>My pass</b></a>
+        <a class="t g4" href="studio.html#/programme" data-i="day"><b>Programme</b></a>
+        <i class="arc b" style="--r:270deg" aria-hidden="true"></i>
+        <a class="t g4" href="sticker.html" data-i="stick"><b>Stickers</b></a>
+        <a class="t g5" href="#stories" data-i="story"><b>Stories</b></a>
+        <i class="arc" style="--r:180deg" aria-hidden="true"></i>
+      </div>
+      <div class="play-acts" id="acts">
+        <div class="before"><label class="btn" for="file">Make my DP</label><span class="left" id="daysLeft" hidden></span></div>
+        <div class="after" hidden>
+          <button class="btn" id="save">Save my DP</button><button class="btn line" id="share">Share</button>
+          <p>Drag the picture to move it. <label for="file">Change photo</label> <a href="studio.html#/assets" data-hand>More DP styles</a></p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- a new ready-made DP for every day until Profcon: today.js draws it -->
+  <section class="today" id="today" aria-labelledby="today-h">
+    <div class="wrap today-in">
+      <div class="today-pics">
+        <canvas id="todayDP" width="1080" height="1080" role="img" aria-label="Today’s Profcon profile picture"></canvas>
+      </div>
+      <div>
+        <h2 id="today-h"><span>Today’s</span> DP.</h2>
+        <p id="todayLine">A new one every day until Profcon. Set this one now. Tomorrow it changes.</p>
+        <p class="next" id="todayNext"><canvas id="nextDP" width="60" height="60" aria-hidden="true"></canvas><span>Tomorrow’s DP is still a secret</span></p>
+        <div class="today-acts"><button class="btn" id="todayShare">Share</button><button class="btn line" id="todaySave">Save</button></div>
+        <a class="btn wa" href="https://wa.me/?text=https%3A%2F%2Fmsmprofstudio.vercel.app%2F" target="_blank" rel="noopener" data-invite><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.600-6.100c-.3-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.400-2.900c-.2-.3 0-.4.1-.6l.4-.5.2-.4v-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300 2.900 2.900 0 0 0-.9 2.200c0 1.300.9 2.500 1.100 2.700.1.200 1.900 2.900 4.500 4 .6.300 1.100.4 1.500.5.600.2 1.200.2 1.600.1.500-.1 1.500-.600 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.2-.3-.3-.6-.4Z"/></svg>Invite a friend</a>
+      </div>
+    </div>
+    <div class="wrap anyday">
+      <h3>Or one for any day</h3>
+      <ul>
+        <li><a href="studio.html#/assets/ready-countmein"><img src="img/home/dp-countmein.webp" alt="" width="360" height="360" loading="lazy">Count me in</a></li>
+        <li><a href="studio.html#/assets/ready-light"><img src="img/home/dp-light.webp" alt="" width="360" height="360" loading="lazy">Towards the light</a></li>
+        <li><a href="studio.html#/assets/ready-path"><img src="img/home/dp-path.webp" alt="" width="360" height="360" loading="lazy">Right path</a></li>
+        <li><a href="studio.html#/assets/ready-pattern"><img src="img/home/dp-pattern.webp" alt="" width="360" height="360" loading="lazy">Break the pattern</a></li>
+        <li><a href="studio.html#/assets/ready-quilt"><img src="img/home/dp-quilt.webp" alt="" width="360" height="360" loading="lazy">Quilt</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="reels" id="reels" aria-labelledby="reels-h">
+    <div class="wrap reels-top"><h2 id="reels-h"><span>Your clip,</span> our frame.</h2>
+      <p>Pick a frame, drop in a video from your phone and save it ready for Reels or Status. Nothing is uploaded.</p></div>
+    <ul class="strip" id="strip" tabindex="0" aria-label="Reel frames"></ul>
+    <div class="wrap"><a class="btn on" href="studio.html#/assets/reels" data-hand>See all reel frames</a></div>
+  </section>
+
+  <section class="stories" id="stories" aria-labelledby="stories-h">
+    <div class="wrap reels-top"><h2 id="stories-h"><span>Ten stories,</span> ready to post.</h2>
+      <p>Save one or share it straight to Instagram, then add the sticker written under it.</p></div>
+    <ul class="strip" id="storyList" tabindex="0" aria-label="Instagram stories"></ul>
+  </section>
+
+  <!-- one yellow field, crossed by one road: from the logo, past the campuses, to Mankada -->
+  <div class="journey" id="journey">
+    <svg class="road" id="road" aria-hidden="true"></svg>
+    <section class="hero" aria-label="30th Profcon">
+      <h2 class="lockup" id="lockup" aria-label="30th MSM Profcon, Professional Students International Conference"></h2>
     </section>
 
     <section class="path" id="path" aria-labelledby="path-h">
       <div class="path-head">
         <h2 id="path-h"><span>To the</span> right goal, <span>through the</span> right path.</h2>
-        <p>Profcon is coming to four campuses on the way to Mankada. If one of them is yours, come and meet us at 4.30 pm.</p>
+        <p>We’re stopping at four campuses on the way to Mankada. Is yours on the road? Come and find us at 4.30 pm.</p>
       </div>
       <ol class="stops" id="stops">
         <li data-day="2026-12-30"><time datetime="2026-12-30T16:30+05:30"><b>30</b>Dec</time><div><h3>KMCT Medical College</h3><p>Mukkam<span class="wd"> · Wednesday</span> · Nasim Rahman</p></div></li>
@@ -80,31 +145,12 @@
     </div>
   </section>
 
-  <section class="about" id="about" aria-labelledby="about-h">
-    <div class="wrap about-top">
-      <h2 id="about-h">Three days for students of every profession</h2>
-      <div>
-        <p>Profcon is the Professional Students’ International Conference, held every year by Mujahid Students Movement (MSM). Students from across Kerala and beyond meet to discuss the questions of student life from an Islamic perspective, and to face today’s challenges with confidence.</p>
-        <p>It began in 1995. This is the 30th edition.</p>
-      </div>
-    </div>
-    <ul class="wrap quilt" id="quilt">
-      <li class="w g5">Medicine</li><li class="n" data-n="up" aria-hidden="true"></li><li class="n" data-n="arc" aria-hidden="true"></li><li class="w y">Engineering</li>
-      <li class="w g3">Business</li><li class="n" data-n="side" aria-hidden="true"></li><li class="g1">Law</li><li class="w g4">Teaching</li>
-    </ul>
-    <aside class="wrap photos glass" id="photos" aria-labelledby="photos-h">
-      <span class="well" id="well" aria-hidden="true"></span>
-      <div><h2 id="photos-h">Find your photos</h2><p>Take a selfie and see the event photos you are in. Your selfie stays on your phone.</p></div>
-      <a class="btn line" href="studio.html#/findme">Find my photos</a>
-    </aside>
-  </section>
-
   <section class="join" aria-labelledby="join-h">
     <svg class="join-ring" id="joinRing" aria-hidden="true"></svg>
     <div class="wrap">
-      <h2 id="join-h">Your seat <span>is waiting.</span></h2>
-      <p>Take a delegate pass for yourself. You can add passes for friends or family from the same account.</p>
-      <a class="btn on" href="https://profcon.msmkerala.in/register">Take a delegate pass</a>
+      <h2 id="join-h">See you <span>in Mankada.</span></h2>
+      <p>The DP is ready. Now get the pass: one for you, and for friends or family from the same account.</p>
+      <p class="join-acts"><a class="btn on" href="https://profcon.msmkerala.in/register">Get my pass</a><a class="btn wa" href="https://wa.me/?text=https%3A%2F%2Fmsmprofstudio.vercel.app%2F" target="_blank" rel="noopener" data-invite><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.600-6.100c-.3-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.400-2.900c-.2-.3 0-.4.1-.6l.4-.5.2-.4v-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300 2.900 2.900 0 0 0-.9 2.200c0 1.300.9 2.500 1.100 2.700.1.200 1.900 2.900 4.500 4 .6.300 1.100.4 1.500.5.600.2 1.200.2 1.600.1.500-.1 1.500-.600 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.2-.3-.3-.6-.4Z"/></svg>Invite a friend</a></p>
     </div>
   </section>
 </main>
@@ -112,10 +158,13 @@
 <footer class="foot">
   <div class="wrap">
     <img class="foot-logo" src="img/home/lockup-yellow.svg" alt="30th MSM Profcon" width="260" height="80">
-    <p>MSM Kerala, Mujahid Centre, CD Tower, Calicut</p>
-    <nav aria-label="Footer"><a href="https://www.instagram.com/profcon.msm/">Instagram</a><a href="studio.html">Photo studio</a><a href="https://profcon.msmkerala.in/privacy">Privacy</a><a href="https://profcon.msmkerala.in/terms">Terms</a></nav>
+    <p>This is the fun side of Profcon, by the media team. Passes and official news are on <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a>.</p>
+    <nav aria-label="Footer"><a href="https://www.instagram.com/profcon.msm/">Instagram</a><a href="studio.html">Photo studio</a></nav>
   </div>
 </footer>
+<script src="nav.js"></script>
+<script src="story.js"></script>
 <script src="home.js"></script>
+<script src="today.js"></script>
 </body>
 </html>

@@ -7,9 +7,17 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 - Downloads, zips, frames, cards and reels are all made in the browser.
 - New photos added to Drive go live on the website by themselves every hour (GitHub Actions).
 
-## Landing page
+## Home page
 
-`/` is the 30th Profcon landing page (`web/index.html`, `home.css`, `home.js`); the photo studio is at `/studio.html`. Old links (`/#/findme`, `/#/s/…`, `/#/live/…`) still open the studio. It follows the 30th Profcon Design System, and every graphic is drawn from the logo's n and ring. Campus visits are the `<li>` items in `#stops`; past ones fade by themselves. The calendar file is `web/profcon-30.ics`.
+`/` (`web/index.html`, `home.css`, `home.js`) is the playful front door: a quilt built from the logo, with a DP maker in the ring and every feature as a tile. The picked photo is handed to the asset library (Cache storage `ps-hand`, on the device only), so it is already in the other DP styles and reel frames. Below it: reel frames, the road past the campus visits (`<li>` items in `#stops`), and the theme. The studio is at `/studio.html`; old `/#/…` links still open it. `studio.html#/assets/<design id>` opens one design. Reel previews in `web/img/home/` are pictures of the designs: make them again if a design changes.
+
+`/sticker.html` (`sticker.js`) makes square stickers with a face and a name: five designs, as a picture or a 6 second video.
+
+The Stories section on the home page has five Instagram stories (`web/img/stories`, a full size .jpg and a small .webp each); "Put yourself in Profcon" takes the visitor's photo. Five more are animated, drawn live by `web/story.js`; the .mp4 files are the same 15 seconds, fetched only to save or share.
+
+Today's DP on the home page (`web/today.js`) is a different ready-made picture for every day of the countdown, each event day and afterwards; it changes at midnight India time. On your own computer, `/?day=5` shows the picture for five days to go (0 to -2 are the event days, -3 is after). The Invite a friend buttons open WhatsApp with the message in `invite()`.
+
+`web/nav.js` is the bar at the bottom of phones, shared by both pages; the ring in the middle opens Create.
 
 ## Features
 
@@ -27,6 +35,7 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 | **മലയാളം / English** | Every public screen in both languages (follows the phone's language, switch at the top). |
 | **Install as an app** | Add to home screen; opens instantly and keeps the face scanner's models offline. |
 | **Profile picture & Status** | The card maker also makes a round profile picture with the event ring ("I was at Profcon", safe for WhatsApp's circle crop) and a 9:16 Status/Story — from their photos or their own selfie. |
+| **Asset library** | 5 posters (4:5), 10 ready-made WhatsApp DPs (no photo needed), 5 profile pictures and 10 reel frames in the 30th Profcon poster style (`web/assets.js`). Add a photo or video, move and zoom it, type a speaker or session name, then save a picture or an MP4 with sound (up to 90 s), or download the transparent PNG frame for CapCut, InShot or VN. The Countdown frame counts the days by itself. Event dates and place are at the top of the file. |
 | **Programme** | The schedule from the Studio, with **Now** and **Next** during the event, the event's about text and links (Instagram, YouTube, website, location, WhatsApp channel). |
 | **Highlights** | A small public album the media team picks (☆ Highlight in the photo viewer, up to 120). Never the whole gallery. |
 | **Feedback** | Star rating and a note on the Programme page; results on the Dashboard. Needs the Upstash storage. |

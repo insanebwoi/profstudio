@@ -20,14 +20,143 @@
     rings = [...lock.querySelectorAll('.r')];
     layRoad();
   });
-  $('#well').innerHTML = `<svg viewBox="-124 -124 248 248">${ring(0, 0, (j) => G[j])}</svg>`;
   $('#joinRing').setAttribute('viewBox', '-124 -124 248 248');
   $('#joinRing').innerHTML = ring(0, 0, (j) => ['#00713D', '#0A7D45', '#13884B', '#1C9251', '#239A55'][j]);
 
-  // quilt tiles: one n, cropped three ways
-  const tile = { up: ['#00371B', '#8DC63F', 'translate(50 50) scale(1.75)'], arc: ['#D7DF23', '#009444', 'translate(100 100) rotate(135) scale(4.4)'], side: ['#FFDD00', '#006838', 'translate(50 50) rotate(90) scale(1.75)'] };
-  document.querySelectorAll('.quilt .n').forEach((el) => { const [bg, fg, tf] = tile[el.dataset.n];
-    el.style.background = bg; el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path fill="${fg}" transform="${tf}" d="${nPath(1)}"/></svg>`; });
+  // ------------------------------------------------ the quilt: a picture for every feature, built from the n
+  const N = (x, y, s, rot, fill, more = '') => `<path fill="${fill}" d="${nPath(s)}" transform="translate(${x} ${y}) rotate(${rot})" ${more}/>`;
+  const mini = (x, y, k, color, skip = -1) => `<g transform="translate(${x} ${y}) scale(${k})">${seats.filter((n) => n.j < 2 && !(n.j === 0 && n.i === skip)).map((n) => `<path fill="${color(n.j)}" d="${nPath(n.s)}" transform="translate(${n.x} ${n.y}) rotate(${n.r})"/>`).join('')}</g>`;
+  const pic = {
+    find: `<g class="m"><circle cx="50" cy="21" r="9.5" fill="#FFDD00"/>${N(50, 53, .92, 180, '#8DC63F')}</g>`,                    // a person: head + n
+    reel: `<g class="m">${N(50, 28, .78, 180, '#006838')}${N(50, 57, .78, 0, '#006838')}<path fill="#FFDD00" d="M45 35v15l13-7.5z"/></g>`,  // two n's make a phone
+    road: '<g fill="none" stroke-linecap="round"><path d="M14 22H62a15 15 0 0 1 0 30H30" stroke="#006838" stroke-width="14"/><path d="M14 22H62a15 15 0 0 1 0 30H30" stroke="#FFDD00" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="butt"/></g><circle class="m" cx="30" cy="52" r="5" fill="#FFDD00" stroke="#00371B" stroke-width="2"/>',
+    ring: `<g class="m">${mini(50, 41, .25, (j) => ['#FFDD00', '#8DC63F'][j])}</g>`,
+    pass: `<path d="M26-4 46 22M74-4 54 22" stroke="#39B54A" stroke-width="7"/><g class="m"><rect x="45" y="17" width="10" height="11" rx="3" fill="#8DC63F"/><rect x="31" y="26" width="38" height="46" rx="7" fill="#FFDD00"/>${mini(50, 43, .105, () => '#006838')}<path d="M39 63h22" stroke="#006838" stroke-width="4" stroke-linecap="round"/></g>`,
+    day: '<g class="m"><rect x="25" y="16" width="50" height="50" rx="13" fill="#FFDD00"/><text x="50" y="52.5" text-anchor="middle" font-family="All Round Gothic" font-weight="700" font-size="32" fill="#006838">08</text></g>',
+    stick: `<g class="m">${N(50, 42, 1.12, 166, '#FFDD00', 'stroke="#fff" stroke-width="13" stroke-linejoin="round"')}${N(50, 42, 1.12, 166, '#FFDD00')}</g>`,
+    story: `<g class="m"><rect x="30" y="8" width="40" height="64" rx="10" fill="#FFDD00"/><path d="M37 16h9M50 16h13" stroke="#006838" stroke-width="3" stroke-linecap="round"/>${mini(50, 43, .125, (j) => ['#006838', '#009444'][j])}</g>`,
+  };
+  [...$('#board').children].forEach((el, i) => { el.style.setProperty('--i', i); if (el.dataset.i) el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 100 100" aria-hidden="true">${pic[el.dataset.i]}</svg>`); });
+  const arcs = [...document.querySelectorAll('.arc')];
+  const spin = (a) => a.style.setProperty('--r', `${parseFloat(a.style.getPropertyValue('--r')) + 90}deg`);
+  arcs.forEach((a) => (a.onclick = () => spin(a)));
+  if (!calm) setInterval(() => { if (!document.hidden && scrollY < innerHeight) spin(arcs[Math.floor(Math.random() * 4)]); }, 1900);
+
+  // ------------------------------------------------ your DP, in the ring (same picture as the "Ring" design in the studio)
+  const dpc = $('#dpc'), dx = dpc.getContext('2d'), dp = $('#dp');
+  let face = null, pos = { x: .5, y: .35 };
+  const disc = (r) => { dx.beginPath(); dx.arc(540, 540, r, 0, 7); };
+  function drawDP() {
+    dx.clearRect(0, 0, 1080, 1080); dx.fillStyle = face ? Y : '#FFF3A6'; dx.fillRect(0, 0, 1080, 1080);
+    const k = 1052 / D;
+    seats.forEach((n) => { dx.save(); dx.translate(540 + n.x * k, 540 + n.y * k); dx.rotate(n.r * Math.PI / 180); dx.fillStyle = G[n.j]; dx.fill(new Path2D(nPath(n.s * k))); dx.restore(); });
+    if (face) { dx.fillStyle = Y; disc(366); dx.fill(); }
+    dx.save(); disc(352); dx.clip();
+    if (face) {
+      const s = Math.max(740 / face.width, 740 / face.height), w = face.width * s, h = face.height * s;
+      dx.drawImage(face, 170 - (w - 740) * pos.x, 170 - (h - 740) * pos.y, w, h);
+    } else {                                                                                     // stand-in: a head and an n
+      dx.fillStyle = '#CFE7C2'; dx.fillRect(0, 0, 1080, 1080); dx.fillStyle = '#006838'; dx.beginPath(); dx.arc(540, 420, 92, 0, 7); dx.fill();
+      dx.translate(540, 760); dx.rotate(Math.PI); dx.fill(new Path2D(nPath(9.2)));
+    }
+    dx.restore();
+    if (face) {
+      dx.font = '700 60px "Cooper Hewitt"'; dx.textAlign = 'center'; dx.textBaseline = 'middle'; const t = 'I’m attending', w = dx.measureText(t).width + 92;
+      dx.fillStyle = G[0]; dx.beginPath(); dx.roundRect(540 - w / 2, 810, w, 104, 52); dx.fill(); dx.fillStyle = Y; dx.fillText(t, 540, 865);
+    }
+  }
+  const say = (m) => { let e = $('.say'); if (!e) { e = document.createElement('p'); e.className = 'say'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = m; e.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove('on'), 3200); };
+  async function usePhoto(f) {
+    if (!f) return;
+    try { face = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (_) { say('That file could not be opened. Try a JPG or PNG.'); return; }
+    pos = { x: .5, y: .35 }; dp.classList.add('has'); $('.before').hidden = true; $('.after').hidden = false; drawDP(); storyPreview();
+    // the studio picks this up, so the same photo is already in "More styles" and the reel frames
+    try { await (await caches.open('ps-hand')).put('/hand', new Response(f, { headers: { 'content-type': f.type } })); } catch (_) {}
+  }
+  $('#file').onchange = (e) => { usePhoto(e.target.files[0]); e.target.value = ''; };
+  dp.ondragover = (e) => { e.preventDefault(); dp.classList.add('over'); }; dp.ondragleave = () => dp.classList.remove('over');
+  dp.ondrop = (e) => { e.preventDefault(); dp.classList.remove('over'); usePhoto(e.dataTransfer.files[0]); };
+  let drag = null;
+  dpc.onpointerdown = (e) => { if (face) { drag = [e.clientX, e.clientY]; dpc.setPointerCapture(e.pointerId); } };
+  dpc.onpointermove = (e) => {
+    if (!drag) return;
+    const k = 1080 / dpc.clientWidth, s = Math.max(740 / face.width, 740 / face.height), cl = (v) => Math.min(1, Math.max(0, v)), ow = face.width * s - 740, oh = face.height * s - 740;
+    if (ow > 1) pos.x = cl(pos.x - (e.clientX - drag[0]) * k / ow); if (oh > 1) pos.y = cl(pos.y - (e.clientY - drag[1]) * k / oh);
+    drag = [e.clientX, e.clientY]; drawDP();
+  };
+  dpc.onpointerup = dpc.onpointercancel = () => { if (drag) storyPreview(); drag = null; };
+  const jpg = () => new Promise((r) => dpc.toBlob(r, 'image/jpeg', .94));
+  const keep = (b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-profcon-dp.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('Saved. Now set it as your DP.'); };
+  $('#save').onclick = async () => keep(await jpg());
+  $('#share').onclick = async () => {
+    const b = await jpg(), f = new File([b], 'my-profcon-dp.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (_) { /* closed the share sheet */ } } else keep(b);
+  };
+  drawDP(); if (document.fonts) document.fonts.load('700 60px "Cooper Hewitt"').then(drawDP, () => {});
+
+  // ------------------------------------------------ reel frames
+  $('#strip').innerHTML = [['ignite', 'Ignite'], ['theme', 'Theme'], ['ring', 'Ring'], ['wave', 'Wave'], ['speaker', 'Speaker'], ['motto', 'Right path'], ['glass', 'Glass'], ['arch', 'Arch'], ['session', 'Session']]
+    .map(([id, name]) => `<li><a href="studio.html#/assets/reel-${id}"><img src="img/home/reel-${id}.webp" alt="" width="270" height="480" loading="lazy">${name}</a></li>`).join('');
+
+  // ------------------------------------------------ Instagram stories. The first one takes your photo (the same one as the DP)
+  const STORY = [['put-yourself-in', 'Put yourself in Profcon', 'Add your photo to the ring'], ['which-guided', 'What guided your day?', 'Put a poll over the two boxes'], ['which-tile', 'Which tile are you?', 'Add a question: your course?'],
+    ['profcon-ready', 'Am I Profcon ready?', 'Tick your boxes, then post'], ['tag-your-gang', 'Tag your Profcon gang', 'Mention three friends']];
+  // the ones that move: [look in story.js, file, name, tip, what it shows]
+  const FILM = [['path', 'the-right-path', 'The right path', 'Add a link: your pass', 'a dot leaves its loop and follows one road past 8, 9 and 10 January into the Profcon ring'],
+    ['pause', 'press-pause', 'Press pause', 'Post it late at night', 'an endless feed freezes and the pause sign turns into the Profcon ring'],
+    ['since', 'since-1995', 'Since 1995', 'Ask: which was your first?', 'the years count up from 1995 to 2027 and build the ring of the 30th Profcon'],
+    ['place', 'your-place', 'Your place', 'Mention who is coming', 'future doctors, engineers, teachers, lawyers and founders, then a ring with one place open for you'],
+    ['days', 'three-days', 'Three days', 'Add a countdown', 'Friday 8, Saturday 9 and Sunday 10 January fill the screen one by one']];
+  $('#storyList').innerHTML = FILM.map(([, id, name, tip, alt]) => `<li><div class="pic"><canvas class="film" width="450" height="800" role="img" aria-label="Animated story: ${alt}"></canvas><button class="btn small on" data-film aria-label="Play: ${name}">Play</button></div>
+    <h3>${name}</h3><p>${tip}</p><div class="two"><button class="btn small" data-share="${id}" aria-label="Share: ${name} video">Share</button><button class="btn small line" data-save="${id}" aria-label="Save: ${name} video">Save</button></div></li>`).join('') + STORY.map(([id, name, tip], i) => `<li><div class="pic"><img src="img/stories/${id}.webp" alt="" width="450" height="800" loading="lazy">${i ? '' : '<canvas width="450" height="800" hidden aria-hidden="true"></canvas><button class="btn small on" data-pick>Add my photo</button>'}</div>
+    <h3>${name}</h3><p>${tip}</p><div class="two"><button class="btn small" data-share="${i}" aria-label="Share: ${name}">Share</button><button class="btn small line" data-save="${i}" aria-label="Save: ${name}">Save</button></div></li>`).join('');
+  const picOf = async (src) => { const im = new Image(); im.src = src; await im.decode(); return im; };
+  async function myStory(cv, src) {                              // the ring in the picture is centred on 540, 985
+    const back = await picOf(src), x = cv.getContext('2d'), k = cv.width / 1080, s = Math.max(592 / face.width, 592 / face.height), w = face.width * s, h = face.height * s;
+    x.setTransform(k, 0, 0, k, 0, 0); x.drawImage(back, 0, 0, 1080, 1920); x.beginPath(); x.arc(540, 985, 296, 0, 7); x.clip();
+    x.drawImage(face, 244 - (w - 592) * pos.x, 689 - (h - 592) * pos.y, w, h);
+  }
+  async function storyPreview() {
+    if (!face) return;
+    const cv = $('#storyList canvas:not(.film)'); cv.width = 450;             // also clears it
+    try { await myStory(cv, 'img/stories/put-yourself-in.webp'); cv.hidden = false; $('#storyList [data-pick]').textContent = 'Change photo'; } catch (_) { /* the plain story stays */ }
+  }
+  const got = {};
+  // the animated stories are drawn live (story.js) while they are on screen; an MP4 is only fetched to save or share it
+  document.querySelectorAll('#storyList .film').forEach((cv, i) => {
+    const film = ProfconStory(cv, FILM[i][0]), b = cv.nextElementSibling;
+    let stopped = calm;                                          // less motion: a still picture until Play is pressed
+    const roll = (on) => { if (on) film.play(); else film.pause(); b.textContent = film.paused ? 'Play' : 'Pause'; b.setAttribute('aria-label', `${b.textContent}: ${FILM[i][2]}`); };
+    b.onclick = (e) => { e.stopPropagation(); stopped = !film.paused; roll(!stopped); };
+    if (calm) film.at([10.3, 9.8, 7.5, 9.8, 14][i]);
+    new IntersectionObserver(([e]) => roll(e.isIntersecting && !stopped), { threshold: .3 }).observe(cv);
+  });
+  async function storyFile(i) {
+    if (FILM.some((f) => f[1] === i)) {
+      if (!got[i]) say('Getting your video. A moment.');
+      const v = got[i] = got[i] || await fetch(`img/stories/${i}.mp4`).then((r) => { if (!r.ok) throw r; return r.blob(); });
+      return new File([v], `profcon-story-${i}.mp4`, { type: 'video/mp4' });
+    }
+    i = +i;
+    const id = STORY[i][0], src = `img/stories/${id}.jpg`; let b;
+    if (!i && face) { const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; await myStory(cv, src); b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', .94)); }
+    else b = got[i] = got[i] || await fetch(src).then((r) => { if (!r.ok) throw r; return r.blob(); });
+    return new File([b], `profcon-story-${id}.jpg`, { type: 'image/jpeg' });
+  }
+  const saveStory = (f) => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('Saved. Now add it to your story.'); };
+  $('#storyList').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if ('pick' in b.dataset) { $('#file').click(); return; }           // a real click on a label would jump up to the hero
+    b.disabled = true;
+    try {
+      const f = await storyFile(b.dataset.share || b.dataset.save);
+      if (b.dataset.share && navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else saveStory(f);
+    } catch (err) {
+      if (err && err.name === 'NotAllowedError') say('Ready. Tap Share once more.');      // the phone wants a fresh tap after a slow download
+      else if (!err || err.name !== 'AbortError') say('Could not load the story. Check your internet and try again.');
+    }
+    b.disabled = false;
+  });
 
   // ------------------------------------------------ dates
   const start = new Date('2027-01-08T00:00:00+05:30'), end = new Date('2027-01-11T00:00:00+05:30'), now = Date.now();
@@ -95,16 +224,16 @@
 
   // ------------------------------------------------ one loop for everything that follows the scroll
   let raf = 0;
-  const greens = [th, $('.join')];
+  const greens = [th, $('.join'), $('.reels')];
   function tick(t) {
     raf = 0; let again = false;
     const vh = innerHeight, sy = scrollY;
-    $('.top').classList.toggle('away', sy > (innerWidth < 861 ? 24 : jr.offsetHeight - 80));
-    $('.top').classList.toggle('start', sy < 420);
+    $('.top').classList.toggle('away', sy > 40);
     $('.top').classList.toggle('dark', greens.some((s) => { const b = s.getBoundingClientRect(); return b.top < 20 && b.bottom > (s === th ? 88 : 48); }));   // yellow button over green
-    rings.forEach((g, j) => (g.style.transform = `rotate(${(j % 2 ? -1 : 1) * sy * .035}deg)`));
-    if (way && sy < jr.offsetHeight) {
-      const y = sy + vh * .66; let want = 0;
+    rings.forEach((g, j) => (g.style.transform = `rotate(${(j % 2 ? -1 : 1) * (sy - jr.offsetTop) * .035}deg)`));
+    const jt = jr.offsetTop;
+    if (way && sy > jt - vh && sy < jt + jr.offsetHeight) {
+      const y = sy - jt + vh * .66; let want = 0;
       for (let i = 1; i < way.pts.length; i++) { const [l0, a] = way.pts[i - 1], [l1, b] = way.pts[i]; if (y >= b) want = l1; else { if (y > a) want = l0 + (l1 - l0) * (y - a) / (b - a); break; } }
       way.now += (want - way.now) * .14; if (Math.abs(want - way.now) > .5) again = true; else way.now = want;
       way.line.style.strokeDashoffset = way.L - way.now;

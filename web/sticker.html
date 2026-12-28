@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make your Profcon sticker · ProfStudio</title>
+<meta name="description" content="Put your face and name on a Profcon sticker. Five designs, as a picture or a short video. Your photo stays on your phone.">
+<meta name="theme-color" content="#FFDD00">
+<link rel="icon" href="img/mark.svg">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/ARG-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
+<style>
+.maker { padding: 104px 0 72px; background: var(--yellow); min-height: 100svh; }
+.maker-in { width: min(100% - 2 * var(--pad), 1240px); margin-inline: auto; display: grid; grid-template-columns: min(50vw, calc(100svh - 148px), 700px) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.maker h1 { font: 700 clamp(40px, 5vw, 76px)/1 var(--display); letter-spacing: -.02em; color: var(--b500); } .maker h1 span { font-weight: 400; }
+#stage { position: sticky; top: 104px; aspect-ratio: 1; border-radius: 28px; overflow: hidden; touch-action: none; cursor: grab; background: var(--b500); box-shadow: 0 0 0 6px #fff, 0 16px 40px rgb(0 55 27 / .22); }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#hint { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; padding: 7px 16px; border-radius: 9999px; background: rgb(0 55 27 / .82); color: #fff; font-size: 15px; white-space: nowrap; opacity: 0; transition: opacity .25s; pointer-events: none; } #hint.on { opacity: 1; }
+.panel { display: grid; gap: 22px; } .r { display: flex; flex-wrap: wrap; gap: 10px; } .r[hidden] { display: none; } .r .btn { flex: 1 1 auto; } .r label { cursor: pointer; } .r label:focus-within { outline: 3px solid var(--b500); outline-offset: 3px; }
+.btn[disabled] { opacity: .6; pointer-events: none; }
+#designs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+#designs button { border: 0; background: none; padding: 0; cursor: pointer; font: 600 14px/1.25 var(--body); color: var(--deep); min-width: 0; } #designs canvas { display: block; width: 100%; height: auto; border-radius: 16px; margin-bottom: 7px; box-shadow: 0 0 0 2px rgb(0 104 56 / .25); }
+#designs [aria-pressed=true] canvas { box-shadow: 0 0 0 4px var(--b500); } #designs [aria-pressed=true] { color: var(--b500); } #designs button:focus-visible { outline: 3px solid var(--b500); outline-offset: 5px; border-radius: 16px; }
+.f { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .f label { display: grid; gap: 6px; font-weight: 600; font-size: 16px; color: var(--deep); } .f input[type=text] { width: 100%; height: 52px; border: 2px solid transparent; border-radius: 9999px; background: #fff; padding: 0 20px; font: 400 17px var(--body); color: var(--ink); } .f input[type=text]:focus { outline: 0; border-color: var(--b500); }
+.z { grid-column: 1 / -1; grid-template-columns: auto 1fr !important; align-items: center; } .z input { accent-color: var(--b500); width: 100%; height: 32px; }
+.note { font-size: 16px; color: var(--deep); }
+@media (max-width: 860px) {
+  .maker { padding: 74px 0 28px; } .maker-in { grid-template-columns: minmax(0, 1fr); gap: 18px; width: min(100% - 32px, 560px); } .maker h1 { font-size: clamp(32px, 9vw, 52px); }
+  .maker-in { display: flex; flex-direction: column; align-items: stretch; } .panel { display: contents; } .maker h1 { order: -1; } #stage { position: relative; top: 0; border-radius: 24px; }
+  #designs { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 5px 16px; } #designs button { flex: 0 0 92px; } .f { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./" aria-label="Home"><img src="img/home/lockup.svg" alt="30th MSM Profcon" width="164" height="50"></a>
+  <nav class="glass menu" aria-label="Main">
+    <a href="studio.html#/assets">Profile pictures</a><a href="studio.html#/assets/reels">Reel frames</a><a href="./#stories">Stories</a><a href="sticker.html" aria-current="page">Stickers</a><a href="studio.html#/findme">Find my photos</a><a href="studio.html#/highlights">Highlights</a><a href="studio.html#/programme">Programme</a>
+  </nav>
+  <a class="btn small" href="https://profcon.msmkerala.in/register">Get my pass</a>
+</header>
+<main class="maker">
+  <div class="maker-in">
+    <div id="stage"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Preview of your sticker"></canvas><div id="hint" aria-hidden="true">Drag to move, pinch to zoom</div></div>
+    <div class="panel">
+      <h1><span>Make your</span> sticker</h1>
+      <div class="r" id="srcRow"><label class="btn"><input type="file" accept="image/*" id="file" class="sr-file">Add my photo</label><button type="button" class="btn line" id="cam">Use camera</button></div>
+      <div class="r" id="camRow" hidden><button type="button" class="btn" id="snap">Take photo</button><button type="button" class="btn line" id="flip">Flip camera</button><button type="button" class="btn line" id="stop">Cancel</button></div>
+      <div id="designs" role="group" aria-label="Design"></div>
+      <div class="f">
+        <label>Your name<input type="text" id="name" maxlength="24" autocomplete="name"></label>
+        <label>Course or college<input type="text" id="course" maxlength="34" placeholder="MBBS, GMC Kozhikode"></label>
+        <label class="z">Zoom<input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
+      </div>
+      <div class="r"><button type="button" class="btn" id="save">Save sticker</button><button type="button" class="btn line" id="share">Share</button><button type="button" class="btn line" id="video">Make video</button></div>
+      <p class="note">Your photo stays on your phone. Nothing is uploaded.</p>
+    </div>
+  </div>
+</main>
+<video id="vid" playsinline muted hidden></video>
+<p class="say" role="status"></p>
+<script src="nav.js"></script>
+<script src="sticker.js"></script>
+</body>
+</html>

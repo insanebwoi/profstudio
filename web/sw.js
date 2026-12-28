@@ -1,14 +1,15 @@
 /* ProfStudio offline support: the app opens instantly and the face scanner's models
    (16 MB) are downloaded once. The API and the photos themselves are never cached here. */
-const V = 'ps-v8';
-const SHELL = ['./', 'index.html', 'home.css', 'home.js', 'img/home/lockup.svg', 'studio.html', 'app.css', 'app.js', 'scan.js', 'zip.js', 'i18n.js', 'media.js',
+const V = 'ps-v17';
+const SHELL = ['./', 'index.html', 'home.css', 'story.js', 'home.js', 'today.js', 'nav.js', 'sticker.html', 'sticker.js', 'img/home/lockup.svg', 'studio.html', 'app.css', 'app.js', 'scan.js', 'zip.js', 'i18n.js', 'media.js', 'assets.js',
+  'img/profcon-30.png', 'img/profcon-30-white.png', 'img/qr-register.svg', 'img/renai-msm-white.svg',
   'img/mark.svg', 'img/mark-mono.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== 'ps-models').map((k) => caches.delete(k))))
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== 'ps-models' && k !== 'ps-hand').map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
@@ -17,6 +18,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
   if (same && url.pathname.startsWith('/api/')) return;
+  if (url.pathname.endsWith('.mp4')) return;              // iPhones ask for video in ranges: leave that to the browser
   // big files that never change: cache first
   if ((same && /\/(models|fonts)\//.test(url.pathname)) || url.hostname === 'cdn.jsdelivr.net') {
     e.respondWith(caches.open('ps-models').then(async (c) => {
