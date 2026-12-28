@@ -3,7 +3,8 @@
    pause: a feed freezes, and the pause sign becomes the n
    since: the years count up from 1995, every year adds an n
    place: a quilt of students, then a ring with one place open
-   days: 08, 09 and 10, each filling the screen */
+   days: 08, 09 and 10, each filling the screen
+   dp: a Gen M DP flips over into a Profcon one */
 window.ProfconStory=(cv,which='path')=>{
 const x=cv.getContext('2d'),G=['#006838','#009444','#39B54A','#8DC63F','#D7DF23'],Y='#FFDD00',DK='#00371B',LONG=15;
 let words=null;
@@ -75,7 +76,7 @@ const box=(X,y,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,y,w,h,r);x.f
 const fill=c=>{x.fillStyle=c;x.fillRect(0,0,1080,1920)};
 let pale=null;                                                   // the letters in yellow, for dark cards
 // the last card: the ring shrinks into the logo, then the dates, the place and the pass. a = when it starts
-function card(t,a,from,dark,dates){
+function card(t,a,from,dark,dates,[act,link]=['Get your pass','profcon.msmkerala.in/register']){
   const m=io(pr(t,a,a+1)),k=L(from.D,860/822*245.6,m)/245.6,cx=L(540,110+(380.5-256)*860/822,m),cy=L(from.y,440+(390.3-264)*860/822,m),turn=from.turn+io(pr(t,a,a+1))*(45-from.turn%22.5)+io(pr(t,a+2,14.8))*22.5;
   for(const n of seats){const q=from.q?from.q(n):1,p=seat(n,cx,cy,k,turn);put(p.x,p.y,p.a,p.s*q,dark?Y:G[n.j])}
   if(t<a)return;
@@ -85,8 +86,8 @@ function card(t,a,from,dark,dates){
   const d=dates?38:0;
   if(!dates)[[G[0],G[1],Y],['#8DC63F',DK,'#D7DF23'],[dark?G[0]:DK,'#39B54A',dark?Y:G[0]],['#D7DF23',G[0],'#8DC63F']].forEach((c,i)=>{const p=back(pr(t,a+1+i*.09,a+1.5+i*.09));if(p<=0)return;x.save();x.translate(110+101.5+i*219,875);x.scale(p,p);arcTile(-101.5,-101.5,203,c[0],c[1],c[2],i+io(pr(t,a+2+i*.35,a+2.7+i*.35)));x.restore()});
   line(dates?'January 2027':'8, 9, 10 January 2027',110,1092+d,76,B,dark?Y:G[0],pr(t,a+1.3,a+1.8));line('Khayaal Palace, Mankada',110,1166+d,48,'600 $px "Cooper Hewitt"',dark?'#fff':DK,pr(t,a+1.4,a+1.9));
-  const b=back(pr(t,a+1.6,a+2.1));if(b>0){x.save();x.translate(540,1300+d);x.scale(b,b);box(-430,-64,860,128,64,dark?Y:G[0]);x.fillStyle=dark?DK:Y;x.font='700 58px "All Round Gothic"';x.textAlign='center';x.fillText('Get your pass',0,20);x.restore();
-    x.save();x.globalAlpha=pr(t,a+1.8,a+2.2);x.fillStyle=dark?'#fff':DK;x.font='600 42px "Cooper Hewitt"';x.textAlign='center';x.fillText('profcon.msmkerala.in/register',540,1432+d);x.restore()}
+  const b=back(pr(t,a+1.6,a+2.1));if(b>0){x.save();x.translate(540,1300+d);x.scale(b,b);box(-430,-64,860,128,64,dark?Y:G[0]);x.fillStyle=dark?DK:Y;x.font='700 58px "All Round Gothic"';x.textAlign='center';x.fillText(act,0,20);x.restore();
+    x.save();x.globalAlpha=pr(t,a+1.8,a+2.2);x.fillStyle=dark?'#fff':DK;x.font='600 42px "Cooper Hewitt"';x.textAlign='center';x.fillText(link,540,1432+d);x.restore()}
 }
 const HOME=seats.find(n=>n.j===0&&n.i===4);                      // the place at the bottom of the ring, where the n stands upright
 
@@ -159,15 +160,33 @@ function drawDays(t){
   title('See you','in Mankada.',G[0],G[0],t,9.2,10.4);
   if(t>=10.6)card(t,10.6,{y:900,D:20,turn:0,q:()=>pr(t,10.6,11.2)},false,true);
 }
-const film={path:drawPath,pause:drawPause,since:drawSince,place:drawPlace,days:drawDays}[which];
+// ---- change your DP
+let dps=null;                                                    // img/dp-switch.webp: Gen M's DP, then Profcon's
+const sweep=(p,c)=>{if(p<=0)return;const X=L(1500,-420,p);x.fillStyle=c;x.beginPath();x.moveTo(X+400,0);x.lineTo(1080+500,0);x.lineTo(1080+500,1920);x.lineTo(X,1920);x.closePath();x.fill()};
+function drawDP(t){
+  const V='#5A63AD',CR='#E6EDA9',cy=1175,R0=372;
+  fill(V);sweep(io(pr(t,4.4,5.5)),G[0]);sweep(io(pr(t,10,10.8)),Y);
+  title('Hey,','Gen M.','#fff',CR,t,.15,2.05);title('Time for','a new DP.','#fff',CR,t,2.3,4.25);
+  title('Change','your DP.','#fff',Y,t,5.3,7.45);title('A new one','every day.','#fff',Y,t,7.7,10);
+  // ten n's around it, one for each day
+  const gone=1-io(pr(t,10.15,10.6));
+  for(let i=0;i<10;i++){const a=(i*36-90)*Math.PI/180,q=back(pr(t,5.45+i*.05,5.9+i*.05))*gone,on=pr(t,8+i*.19,8.2+i*.19),hop=1+.35*Math.sin(Math.PI*pr(t,8+i*.19,8.4+i*.19));put(540+461*Math.cos(a),cy+461*Math.sin(a),a+Math.PI/2,2.35*q*hop,mix('#11804C',Y,on))}
+  // the DP is a coin: Gen M on one side, Profcon on the other
+  const s=back(pr(t,.55,1.15))*gone;
+  if(s>0){const turn=io(pr(t,4.4,5.6))*3*Math.PI,cs=Math.cos(turn),ours=cs<0,shake=Math.sin(t*34)*.05*Math.sin(Math.PI*pr(t,2.9,4.1)),beat=t>8&&t<10.1?1+.028*Math.abs(Math.sin((t-8)/.19*Math.PI)):1+.012*Math.sin(t*2.4);
+    x.save();x.translate(540,cy-90*Math.sin(Math.PI*pr(t,4.4,5.6)));x.rotate(shake);x.scale(s*beat*Math.max(.03,Math.abs(cs)),s*beat);
+    x.fillStyle=ours?Y:CR;x.beginPath();x.arc(0,0,R0+15,0,7);x.fill();x.beginPath();x.arc(0,0,R0,0,7);x.clip();if(dps)x.drawImage(dps,ours?640:0,0,640,640,-R0,-R0,R0*2,R0*2);x.restore()}
+  if(t>10.25)card(t,11.1,{y:cy,D:800,turn:0,q:n=>back(pr(t,10.3+n.j*.05+rnd(n.n)*.15,10.65+n.j*.05+rnd(n.n)*.15))},false,false,['Get your DP','msmprofstudio.vercel.app']);
+}
+const film={dp:drawDP,path:drawPath,pause:drawPause,since:drawSince,place:drawPlace,days:drawDays}[which];
 const draw=t=>{const S=cv.width/1080;x.setTransform(S,0,0,S,0,0);x.globalAlpha=1;film(t)};      // every film is drawn on a 1080 wide page
 let t=0,last=0,raf=0,seen=false;
 const size=()=>{if(!cv.isConnected&&cv.width===1080)return;const w=Math.round(Math.min(1080,cv.clientWidth*Math.min(devicePixelRatio||1,2)))||450;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*16/9)}};
 const show=()=>{size();draw(t)};
 const step=now=>{t=(t+Math.min(.1,(now-last)/1000))%LONG;last=now;show();raf=requestAnimationFrame(step)};
 // the logo's letters, without its ring (the ring is the one that moves)
-const ready=Promise.all([fetch('img/home/lockup.svg').then(r=>r.text()).then(async s=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace(/<g fill="#[0-9a-f]+">[^]*?<\/g>/gi,''));await im.decode();
+const ready=Promise.all([which==='dp'&&(async()=>{const i=new Image();i.src='img/dp-switch.webp';await i.decode();dps=i})(),fetch('img/home/lockup.svg').then(r=>r.text()).then(async s=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace(/<g fill="#[0-9a-f]+">[^]*?<\/g>/gi,''));await im.decode();
   const c=document.createElement('canvas');c.width=860;c.height=264;c.getContext('2d').drawImage(im,0,0,860,860*252/822);words=c}),
-  ...[['700 50px "All Round Gothic"'],['400 50px "All Round Gothic"'],['600 50px "Cooper Hewitt"'],['50px Dhikk','മ']].map(a=>document.fonts.load(...a))].map(p=>p.catch(()=>{}))).then(()=>{if(seen&&!raf)show()});
+  ...[['700 50px "All Round Gothic"'],['400 50px "All Round Gothic"'],['600 50px "Cooper Hewitt"'],['50px Dhikk','മ']].map(a=>document.fonts.load(...a))].map(p=>p&&p.catch(()=>{}))).then(()=>{if(seen&&!raf)show()});
 return{ready,get paused(){return !raf},at(s){seen=true;t=s;show()},play(){if(raf)return;seen=true;last=performance.now();raf=requestAnimationFrame(step)},pause(){cancelAnimationFrame(raf);raf=0}};
 };

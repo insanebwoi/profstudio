@@ -1,4 +1,4 @@
-/* Asset library: 5 posters, 10 ready-made DPs (no photo), 5 profile pictures and 10 reel frames in the 30th Profcon poster style.
+/* Asset library: 6 posters, 10 ready-made DPs (no photo), 5 profile pictures and 10 reel frames in the 30th Profcon poster style.
    The rules come from the Profcon design system: two fields (green and yellow) that meet in a
    diagonal, straight or wave fold, the theme sticker tilted on the fold, the three day boxes,
    one faint texture made of the logo's shapes, and always the real logo file.
@@ -11,7 +11,7 @@
   // the rounded Profcon font for display words and numbers; anything it lacks (4 in bold, dashes) comes from Cooper Hewitt
   const SANS = '"CH", "Noto Sans Malayalam", "Malayalam Sangam MN", system-ui, sans-serif', FONT = `"ARG", ${SANS}`;
   // the edition these designs are for
-  const EVENT = { start: Date.UTC(2027, 0, 8), days: ['08', '09', '10'], month: '2027 JANUARY', place: 'MALAPPURAM', url: 'profcon.msmkerala.in/register' };
+  const EVENT = { start: Date.UTC(2027, 0, 8), days: ['08', '09', '10'], month: '2027 JANUARY', place: 'MALAPPURAM', url: 'profcon.msmkerala.in/register', studio: 'msmprofstudio.vercel.app' };
   const MAX_VIDEO = 90;                                  // seconds
 
   // ------------------------------------------------------------ drawing kit
@@ -25,10 +25,10 @@
   }
   let kit = null;
   const loadKit = () => (kit ||= (async () => {
-    const [color, white, mark, mono, qr, duo] = await Promise.all(['img/profcon-30.png', 'img/profcon-30-white.png', 'img/mark.svg', 'img/mark-mono.svg',
-      'img/qr-register.svg', 'img/renai-msm-white.svg'].map(Media.loadImg));
+    const [color, white, mark, mono, qr, duo, dps] = await Promise.all(['img/profcon-30.png', 'img/profcon-30-white.png', 'img/mark.svg', 'img/mark-mono.svg',
+      'img/qr-register.svg', 'img/renai-msm-white.svg', 'img/dp-switch.webp'].map(Media.loadImg));
     await Promise.all([...[300, 400, 500, 600, 700, 800].map((w) => `${w} 40px CH`), '400 40px ARG', '700 40px ARG'].map((f) => document.fonts.load(f).catch(() => {})));
-    Object.assign(A, { color, white, mark, qr, duoW: duo, duoG: tint(duo, 986, 400, GREEN), yellow: tint(white, 823, 246, YELLOW), monoW: tint(mono, 1400, 1400, WHITE), monoG: tint(mono, 1400, 1400, GREEN) });
+    Object.assign(A, { color, white, mark, qr, dps, duoW: duo, duoG: tint(duo, 986, 400, GREEN), yellow: tint(white, 823, 246, YELLOW), monoW: tint(mono, 1400, 1400, WHITE), monoG: tint(mono, 1400, 1400, GREEN) });
   })().catch((e) => { kit = null; throw e; }));
 
   /** A closed polygon with its own radius on every corner. */
@@ -195,12 +195,12 @@
     follow(c, 108, 151, on ? GREEN : WHITE, on ? GREEN : YELLOW, on ? YELLOW : GREEN);
     partners(c, field, 98.5, 972, 200);   // centred on the follow row, flush with the dates and QR
   }
-  function footer(c, field) {
+  function footer(c, field, url = EVENT.url) {
     const on = field === 'yellow', main = on ? GREEN : YELLOW, body = on ? INK : WHITE;
     lockup(c, on ? 'color' : 'yellow', 108, 1006, 440);
     dates(c, 972 - datesW(76), 996, 76, field);
     rect(c, 108, 1190, 446, 54, 14); fill(c, main);
-    text(c, EVENT.url, 331, 1227, 29, 400, on ? YELLOW : GREEN, { align: 'center', max: 410 });
+    text(c, url, 331, 1227, 29, 400, on ? YELLOW : GREEN, { align: 'center', max: 410 });
     text(c, 'MSM Keralam State Committee', 108, 1276, 22, 700, body, { font: SANS });
     text(c, 'Mujahid Centre, 5th Floor CD Tower, Calicut-4', 108, 1302, 19, 400, body, { font: SANS });
     text(c, 'SCAN TO', 792, 1226, 27, 400, body, { align: 'right' });
@@ -222,6 +222,23 @@
     c.restore();
   }
   const POSTER = [
+    { id: 'poster-dp', name: 'Change your DP',
+      draw(c) {
+        // Gen M's field on the left, Profcon's on the right
+        c.fillStyle = GREEN; c.fillRect(0, 0, 1080, 1350);
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(600, 0); c.lineTo(400, 960); c.lineTo(0, 960); c.closePath(); fill(c, '#5A63AD');
+        text(c, 'Gen M,', 108, 296, 78, 400, WHITE);
+        text(c, 'change your DP.', 108, 384, 88, 700, WHITE);
+        // img/dp-switch.webp: a Gen M DP and a Profcon one, side by side. The daily DPs stay a surprise
+        const dp = (sx, cx, r, edge, w) => { circle(c, cx, 690, r + w); fill(c, edge); c.save(); circle(c, cx, 690, r); c.clip(); c.drawImage(A.dps, sx, 0, 640, 640, cx - r, 690 - r, r * 2, r * 2); c.restore(); };
+        dp(0, 244, 130, '#E6EDA9', 6);
+        dp(640, 755, 205, YELLOW, 12);
+        c.lineWidth = 24; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = YELLOW;
+        c.beginPath(); c.moveTo(414, 690); c.lineTo(504, 690); c.moveTo(464, 650); c.lineTo(504, 690); c.lineTo(464, 730); c.stroke();
+        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
+        header(c, 'green'); footer(c, 'yellow', EVENT.studio);
+        text(c, 'A new one every day for 10 days.', 108, 446, 36, 400, WHITE);
+      } },
     { id: 'poster-settings', name: 'Change your settings',
       draw(c) {
         c.fillStyle = YELLOW; c.fillRect(0, 0, 1080, 1350);
@@ -640,10 +657,49 @@
       } },
   ];
   POSTER.forEach((x) => Object.assign(x, { kind: 'poster', ready: true, W: 1080, H: 1350 }));
+  // the text that goes with a poster: its own first lines, then the team's caption
+  const OPENING = {
+    'poster-dp': `Gen M, change your DP.\nA new Profcon DP every day for 10 days.\nhttps://${EVENT.studio}/#today`,
+    'poster-settings': 'Follow the algorithm: off.\nGuided by Revelation: on.',
+    'poster-chat': 'Where will you be on\n8, 9, 10 January?',
+    'poster-recharge': 'Your phone is charged.\nAre you?',
+    'poster-weekend': 'Your weekend\nis booked.',
+    'poster-search': 'Some answers are\nbeyond the algorithm.',
+  };
+  const caption = (d) => `${OPENING[d.id]}
+
+Let's Profcon💛💚
+
+
+𝙱𝙴𝚈𝙾𝙽𝙳 𝚃𝙷𝙴
+𝐀𝐋𝐆𝐎𝐑𝐈𝐓𝐇𝐌
+𝙶𝚄𝙸𝙳𝙴𝙳 𝙱𝚈
+𝐑𝐄𝐕𝐄𝐋𝐀𝐓𝐈𝐎𝐍
+
+
+𝟯𝟬ᵗʰ 𝗣𝗥𝗢𝗙𝗖𝗢𝗡
+Professional Students International Conference
+
+
+REGISTER NOW
+https://${EVENT.url}
+
+
+ᴛᴏ ᴛʜᴇ ʀɪɢʜᴛ ɢᴏᴀʟ...
+ᴛʜʀᴏᴜɢʜ ᴛʜᴇ ʀɪɢʜᴛ ᴩᴀᴛʜ...
+𝟯𝟬ᵗʰ 𝗠𝗦𝗠 𝗣𝗥𝗢𝗙𝗖𝗢𝗡
+𝟬𝟴 | 𝟬𝟵 | 𝟭𝟬
+𝗝𝗔𝗡𝗨𝗔𝗥𝗬 𝟮𝟬𝟮𝟳
+𝗠𝗔𝗟𝗔𝗣𝗣𝗨𝗥𝗔𝗠-𝗠𝗔𝗡𝗞𝗔𝗗𝗔
+
+___________________
+𝗠𝗦𝗠𝗞𝗘𝗥𝗔𝗟𝗔𝗠`;
   READY.forEach((x) => Object.assign(x, { kind: 'dp', ready: true, W: 1080, H: 1080 }));
   DP.forEach((x) => Object.assign(x, { kind: 'dp', W: 1080, H: 1080 }));
   REEL.forEach((x) => Object.assign(x, { kind: 'reel', W: 1080, H: 1920 }));
-  const ALL = [...POSTER, ...READY, ...DP, ...REEL];
+  // 3 second endings that loop (outro.js)
+  const OUTRO = window.ProfconOutros({ A, EVENT, SANS, rect, circle, fill, text, lockup, wordmark, dates, datesW, address, shape, mix, U, FB });
+  const ALL = [...POSTER, ...READY, ...DP, ...REEL], EVERY = [...ALL, ...OUTRO];
 
   // ------------------------------------------------------------ overlay + photo or video
   // the example words show only while every box is empty, so they never end up in a saved file
@@ -732,12 +788,37 @@
   let built = false;
   /** want: nothing, 'reels', or a design id such as 'reel-ignite' (links from the home page). */
   async function show(want) {
-    if (!built) { built = true; buildGrid($('#posterGrid'), POSTER); buildGrid($('#readyGrid'), READY); buildGrid($('#dpGrid'), DP); buildGrid($('#reelGrid'), REEL); }
+    if (!built) { built = true; buildGrid($('#posterGrid'), POSTER); buildGrid($('#readyGrid'), READY); buildGrid($('#dpGrid'), DP); buildGrid($('#reelGrid'), REEL); buildGrid($('#outroGrid'), OUTRO); }
     paintGrid().catch(() => PS.toast(t('assets_offline')));
-    if (want === 'reels') { const h = $('#reelGrid').previousElementSibling; h.style.scrollMarginTop = '110px'; h.scrollIntoView(); } else window.scrollTo(0, 0);
+    playOutros();
+    if (want === 'reels' || want === 'outros') { const h = $(want === 'reels' ? '#reelGrid' : '#outroGrid').parentNode.querySelector('h2'); h.style.scrollMarginTop = '110px'; h.scrollIntoView(); } else window.scrollTo(0, 0);
     await handed();
-    const d = ALL.find((x) => x.id === want);
+    const d = EVERY.find((x) => x.id === want);
     if (d) openMaker(d);
+  }
+  const MID = { x: 0.5, y: 0.35, zoom: 1 };
+  const picture = (d, m, pos) => (c) => { const p = placed(d, m, pos); c.drawImage(m, p.dx, p.dy, p.dw, p.dh); };
+  // the outros move in the grid while they are on the screen
+  let clock = 0;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  async function playOutros() {
+    if (clock) return;
+    clock = 1;
+    try { await loadKit(); } catch (_) { clock = 0; return; }
+    let last = 0;
+    const step = (now) => {
+      if ($('#view-assets').offsetParent === null) { clock = 0; return; }      // another page is open
+      clock = requestAnimationFrame(step);
+      if (M.design || now - last < 30) return;
+      last = now;
+      for (const d of OUTRO) {
+        const b = d.thumb.getBoundingClientRect();
+        if (b.bottom < 0 || b.top > innerHeight || (calm.matches && d.shown)) continue;
+        const x = d.thumb.getContext('2d'); d.shown = true;     // three seconds as a frame, then the outro
+        if (calm.matches) d.at(x, 0); else d.play(x, d.T - now / 1000 % (d.T * 2), picture(d, media(), MID));
+      }
+    };
+    clock = requestAnimationFrame(step);
   }
   /** The photo already picked on the home page comes along (it stays on this device and is used once). */
   async function handed() {
@@ -775,21 +856,42 @@
   // ------------------------------------------------------------ the maker
   const stage = $('#assetCanvas'), sctx = stage.getContext('2d');
   let raf = 0;
-  function paint() { if (M.design && M.over) compose(sctx, M.design, M.over, media(), M.pos); }
-  function loop() { cancelAnimationFrame(raf); if (!M.design || M.design.ready || M.busy || !isVideo()) return; paint(); raf = requestAnimationFrame(loop); }
+  const live = () => M.design && M.design.kind === 'outro';
+  const lengthOf = (v) => Math.min(Number.isFinite(v.duration) ? v.duration : MAX_VIDEO, MAX_VIDEO);
+  /** Seconds until the video ends; below zero while the outro plays. Then the preview starts again. */
+  let over = 0;
+  function left() {
+    const d = M.design, now = performance.now();
+    if (!isVideo()) return calm.matches && !M.media ? -1 : d.T - now / 1000 % (d.T * 2);
+    const v = M.media, rest = lengthOf(v) - v.currentTime;
+    if (!v.ended && rest > 0) { over = 0; return rest; }
+    if (!over) { over = now; v.pause(); }
+    const s = (now - over) / 1000;
+    if (s < d.T) return -s;
+    over = 0; v.currentTime = 0; v.play().catch(() => {});
+    return lengthOf(v);
+  }
+  function paint() { if (live()) M.design.play(sctx, left(), picture(M.design, media(), M.pos)); else if (M.design && M.over) compose(sctx, M.design, M.over, media(), M.pos); }
+  function loop() { cancelAnimationFrame(raf); if (!M.design || M.busy || (!live() && (M.design.ready || !isVideo()))) return; paint(); raf = requestAnimationFrame(loop); }
   function refresh() {
     const d = M.design, reel = d.kind === 'reel', vid = isVideo();
     $('#assetZoom').value = M.pos.zoom; $('#assetZoom').disabled = !M.media;
     $('#assetTune').hidden = d.ready || !M.media;
     $('#assetPick').hidden = !!d.ready;
-    $('#assetFile').accept = reel ? 'image/*,video/*' : 'image/*';
-    const pickKey = reel ? 'asset_pick_media' : 'asset_pick_photo';
+    $('#assetFile').accept = reel || live() ? 'image/*,video/*' : 'image/*';
+    const pickKey = reel || live() ? 'asset_pick_media' : 'asset_pick_photo';
     $('#assetPickText').dataset.i18n = pickKey; $('#assetPickText').textContent = t(pickKey);
-    $('#assetVideo').hidden = !(reel && vid);
-    $('#assetSave').hidden = $('#assetShare').hidden = !d.ready && (!M.media || (reel && vid));
+    $('#assetEndRow').hidden = !(reel && vid);
+    $('#assetVideo').hidden = !(reel && vid) && !(live() && M.media);
+    $('#assetOutroNote').hidden = !live();
+    const saveKey = live() ? 'save_outro' : 'save_image';
+    $('#assetSave').dataset.i18n = saveKey; $('#assetSave').textContent = t(saveKey);
+    $('#assetSave').hidden = $('#assetShare').hidden = !d.ready && !live() && (!M.media || (reel && vid));
     $('#assetPng').hidden = $('#assetPngNote').hidden = !reel;
     paint();
-    if (vid && !d.ready) { M.media.play().catch(() => {}); loop(); }
+    if (live()) loop();
+    if (vid) M.media.loop = !live();                         // a moving frame shows its outro before the video starts again
+    if (vid && !d.ready) { over = 0; M.media.play().catch(() => {}); loop(); }
   }
   async function openMaker(d) {
     try { await loadKit(); } catch (_) { PS.toast(t('assets_offline')); return; }
@@ -798,6 +900,10 @@
     stage.parentNode.classList.toggle('round', d.kind === 'dp');
     $('#assetName').textContent = d.name;
     $('#assetBar').hidden = true;
+    const poster = d.kind === 'poster', share = $('#assetShare');
+    $('#assetCaption').hidden = $('#assetShareCap').hidden = !poster;
+    $('#assetCapText').textContent = poster ? caption(d) : ''; $('#assetCapText').scrollTop = 0;
+    share.textContent = t(poster ? 'share_picture' : d.film ? 'share_outro' : 'share'); share.className = poster || d.film ? 'btn ghost' : 'btn primary';
     const box = $('#assetFields'); box.innerHTML = '';
     (d.fields || []).forEach(([k, label, , max]) => {
       const l = el('label'), i = el('input');
@@ -805,7 +911,8 @@
       i.oninput = () => { M.fields[k] = i.value; M.over = overlay(d, M.fields); paint(); };
       l.append(el('span', '', label), i); box.append(l);
     });
-    M.over = overlay(d, M.fields);
+    M.over = d.film ? null : overlay(d, M.fields);
+    if (d.film) clip(d).catch(() => {});                    // fetched now, so that Share can open at once
     $('#assetModal').hidden = false;
     refresh();
   }
@@ -838,8 +945,40 @@
     if (typed(M.design, M.fields)) return true;
     PS.toast(t('asset_need_text')); $('#assetFields input').focus(); return false;
   };
-  $('#assetSave').onclick = async () => { if (!ready()) return; PS.saveBlob(await still(), file('jpg')); hit(); };
+  /** The finished MP4 of an outro. */
+  const clip = (d) => (d.file ||= fetch(d.film).then((r) => { if (!r.ok) throw new Error(); return r.blob(); })
+    .then((b) => new File([b], `profcon-30-${d.id}.mp4`, { type: 'video/mp4' })).catch((e) => { d.file = null; throw e; }));
+  async function takeOutro(share) {
+    let f;
+    try { f = await clip(M.design); } catch (_) { PS.toast(t('assets_offline')); return; }
+    if (share && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); PS.hit('reel'); } catch (_) { /* closed the share sheet */ }
+      return;
+    }
+    PS.saveBlob(f, f.name); PS.hit('reel');
+  }
+  $('#assetSave').onclick = async () => { if (live()) return takeOutro(false); if (!ready()) return; PS.saveBlob(await still(), file('jpg')); hit(); };
+  async function copyCaption() {
+    const s = caption(M.design);
+    try { await navigator.clipboard.writeText(s); return true; } catch (_) { /* older browsers */ }
+    const a = el('textarea'); a.value = s; a.style.cssText = 'position:fixed;top:0;opacity:0'; a.readOnly = true;
+    $('#assetModal').append(a); a.select(); a.setSelectionRange(0, s.length);
+    const ok = document.execCommand('copy'); a.remove(); return ok;
+  }
+  $('#assetCopy').onclick = async () => PS.toast(t(await copyCaption() ? 'caption_copied' : 'caption_not_copied'));
+  $('#assetShareCap').onclick = async () => {               // WhatsApp takes the text with the picture; Instagram drops it, so it is copied too
+    if (!ready()) return;
+    const d = M.design, name = file('jpg'), copied = copyCaption();
+    const f = new File([await still()], name, { type: 'image/jpeg' }), data = { files: [f], text: caption(d) }, ok = await copied;
+    if (navigator.canShare && navigator.canShare(data)) {
+      if (ok) PS.toast(t('caption_paste'), 5000);
+      try { await navigator.share(data); hit(); } catch (_) { /* closed the share sheet */ }
+      return;
+    }
+    PS.saveBlob(f, name); hit(); PS.toast(t(ok ? 'picture_saved_caption' : 'caption_not_copied'), 5000);
+  };
   $('#assetShare').onclick = async () => {
+    if (live()) return takeOutro(true);
     if (!ready()) return;
     const name = file('jpg'), f = new File([await still()], name, { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -863,49 +1002,70 @@
       return out.stream.getAudioTracks()[0] || null;
     } catch (_) { return null; }
   }
+  OUTRO.forEach((o) => { const x = el('option'); x.value = o.id; x.textContent = o.name; $('#assetEnd').append(x); });
   $('#assetVideo').onclick = async () => {
     if (!ready()) return;
-    const v = M.media, d = M.design;
+    const moving = live(), d = M.design, v = isVideo() ? M.media : null, end = moving ? d : OUTRO.find((o) => o.id === $('#assetEnd').value), extra = end ? end.T : 0;
+    const pic = moving && picture(d, M.media, M.pos);
     const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
       .find((x) => window.MediaRecorder && MediaRecorder.isTypeSupported(x));
     if (!type || !stage.captureStream) { PS.toast(t('asset_no_video'), 5000); return; }
     M.busy = true; cancelAnimationFrame(raf);
-    const lock = (on) => $('#assetModal').querySelectorAll('.asset-side button:not([data-asset-close]), .asset-side input').forEach((x) => (x.disabled = on));
+    const lock = (on) => $('#assetModal').querySelectorAll('.asset-side button:not([data-asset-close]), .asset-side input, .asset-side select').forEach((x) => (x.disabled = on));
     lock(true);
     const bar = $('#assetBar'), msg = $('#assetMsg');
     bar.hidden = false; bar.querySelector('.progress div').style.width = '0';
     let cancelled = false, rec = null;
     M.stop = () => { cancelled = true; };
     try {
-      v.pause(); v.loop = false;
-      if (v.currentTime) { const sought = new Promise((r) => v.addEventListener('seeked', r, { once: true })); v.currentTime = 0; await sought; }
-      const track = soundTrack(v);
-      v.muted = !track;
-      paint();
+      if (v) { v.pause(); v.loop = false; }
+      if (v && v.currentTime) { const sought = new Promise((r) => v.addEventListener('seeked', r, { once: true })); v.currentTime = 0; await sought; }
+      const track = v && soundTrack(v), len = v ? lengthOf(v) : d.T;       // a photo stays for one loop
+      if (v) v.muted = !track;
+      const frame = (s) => (moving ? d.play(sctx, len - s, pic) : compose(sctx, d, M.over, v, M.pos));
+      frame(0);
       const stream = stage.captureStream(30);
       if (track) stream.addTrack(track);
       rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 10e6 });
       const chunks = [];
       rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       const done = new Promise((r) => (rec.onstop = r));
-      const len = Math.min(Number.isFinite(v.duration) ? v.duration : MAX_VIDEO, MAX_VIDEO);
-      await v.play();
+      if (v) await v.play();
+      const began = performance.now(), at = () => (v ? v.currentTime : (performance.now() - began) / 1000);
       rec.start(500);
+      const said = (p) => { bar.querySelector('.progress div').style.width = `${p}%`; msg.textContent = t('asset_making', { p }); };
       await new Promise((res) => {
         const tick = () => {
-          if (cancelled || v.ended || v.currentTime >= len) return res();
-          compose(sctx, d, M.over, v, M.pos);
-          const p = Math.min(99, Math.round(v.currentTime / len * 100));
-          bar.querySelector('.progress div').style.width = `${p}%`;
-          msg.textContent = t('asset_making', { p });
+          const s = at();
+          if (cancelled || (v && v.ended) || s >= len) return res();
+          frame(s);
+          const p = Math.min(99, Math.round(s / (len + extra) * 100));
+          said(p);
           setTimeout(tick, 1000 / 30);                     // keeps going in a background tab, unlike rAF
         };
         tick();
       });
+      if (end && !cancelled) {                             // the outro slides up over the last picture, then plays its 3 seconds
+        if (v) v.pause();
+        const last = canvas(d.W, d.H), next = canvas(d.W, d.H), nc = next.getContext('2d'), t0 = performance.now();
+        last.getContext('2d').drawImage(stage, 0, 0);
+        await new Promise((res) => {
+          const tick = () => {
+            const s = (performance.now() - t0) / 1000;
+            if (cancelled || s >= extra) return res();
+            const up = moving ? 0 : Math.max(0, 1 - s / 0.35) ** 3 * d.H;
+            if (moving) frame(len + s);
+            else if (up > 0) { end.at(nc, s); sctx.drawImage(last, 0, 0); sctx.drawImage(next, 0, up); } else end.at(sctx, s);
+            said(Math.min(99, Math.round((len + s) / (len + extra) * 100)));
+            setTimeout(tick, 1000 / 30);
+          };
+          tick();
+        });
+      }
       rec.stop(); await done;
       if (!cancelled) {
         const mime = type.split(';')[0], ext = mime === 'video/mp4' ? 'mp4' : 'webm';
-        PS.saveBlob(new Blob(chunks, { type: mime }), `profcon-30-${d.id}.${ext}`);
+        PS.saveBlob(new Blob(chunks, { type: mime }), `profcon-30-${d.id.replace('outro-', 'moving-')}.${ext}`);
         msg.textContent = t('asset_video_ok'); bar.querySelector('.progress div').style.width = '100%';
         PS.hit('reel');
       }
@@ -913,7 +1073,7 @@
       if (rec && rec.state !== 'inactive') rec.stop();
       msg.textContent = t('asset_video_failed');
     }
-    v.pause(); v.muted = v.loop = true;
+    if (v) { v.pause(); v.muted = v.loop = true; if (moving) v.currentTime = 0; }
     M.busy = false; M.stop = null; lock(false);
     if (M.design) refresh();
   };
@@ -924,5 +1084,5 @@
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && M.design && !M.busy) closeMaker(); });
   window.addEventListener('hashchange', () => { if (M.design) closeMaker(); });
 
-  window.Assets = { show, countdown };
+  window.Assets = { show, countdown, outros: () => loadKit().then(() => OUTRO) };
 })();

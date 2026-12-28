@@ -649,9 +649,11 @@ label.btn:focus-within { outline: 3px solid var(--g3); outline-offset: 2px; }
 .asset-src { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .asset-h { font-size: 20px; margin: 26px 0 14px; color: var(--g1); }
 .asset-grid { display: grid; gap: 24px 20px; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1200px; }
+.asset-grid.posters { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .asset-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .asset { border: 0; background: none; padding: 0; text-align: left; display: flex; flex-direction: column; }
 .asset canvas { width: 100%; height: auto; display: block; margin-bottom: 10px; transition: transform .2s ease-out; }
-.asset.reel canvas, .asset.poster canvas { border-radius: 18px; box-shadow: 0 8px 24px rgba(20,60,40,.14); }
+.asset.reel canvas, .asset.outro canvas, .asset.poster canvas { border-radius: 18px; box-shadow: 0 8px 24px rgba(20,60,40,.14); }
 .asset.dp { text-align: center; }
 .asset.dp canvas { border-radius: 50%; box-shadow: 0 8px 24px rgba(20,60,40,.14); }
 .asset:hover canvas { transform: translateY(-4px); }
@@ -669,7 +671,13 @@ label.btn:focus-within { outline: 3px solid var(--g3); outline-offset: 2px; }
 .asset-side p.sub { margin: 0; }
 .asset-fields { display: flex; flex-direction: column; gap: 10px; }
 .asset-fields:empty { display: none; }
+.asset-caption { padding: 12px 14px 14px; border-radius: 18px; background: #eef3ef; }
+.asset-caption[hidden] { display: none; }
+.asset-caption-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.asset-caption-h .btn { width: auto; flex: none; }
+.asset-caption p { margin: 0; max-height: 132px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; user-select: text; -webkit-user-select: text; }
 .asset-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.asset-end { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; } .asset-end[hidden] { display: none; } .asset-end select { flex: 1; min-width: 0; }
 .asset-zoom { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
 .modal-card .asset-zoom input { flex: 1; min-width: 0; padding: 0; accent-color: var(--g1); }
 @media (max-width: 860px) {
@@ -678,6 +686,9 @@ label.btn:focus-within { outline: 3px solid var(--g3); outline-offset: 2px; }
   .asset-grid.reels, .asset-grid.posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modal-card.asset-maker { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
   .asset-stage canvas { max-height: 50vh; }
+  .asset-maker:has(.asset-caption:not([hidden])) .asset-stage canvas { max-height: 34vh; }
+  .asset-caption { padding: 8px 12px 10px; }
+  .asset-caption p { max-height: 82px; }
 }
 @media (prefers-reduced-motion: reduce) { .asset canvas { transition: none; } .asset:hover canvas { transform: none; } }
 
@@ -734,7 +745,7 @@ html[lang=ml] .band h1 { font-size: clamp(32px, 4.4vw, 66px); line-height: 1.35;
 .sec .asset-h { margin: 0 0 8px; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.08; } .sec .hint { font-size: 18px; margin: 0; } .sec .asset-grid { margin-top: 26px; max-width: none; }
 .sec.green .asset-h { color: var(--yellow); } .sec.green .asset span { color: rgb(255 255 255 / .85); }
 .asset b { font-family: var(--display); font-size: 17px; line-height: 1.2; color: var(--deep); } .sec.green .asset b { color: #fff; }
-.asset.reel canvas, .asset.poster canvas { border-radius: 24px; } .asset:hover canvas { transform: translateY(-6px) rotate(-1.5deg); }
+.asset.reel canvas, .asset.outro canvas, .asset.poster canvas { border-radius: 24px; } .asset:hover canvas { transform: translateY(-6px) rotate(-1.5deg); }
 
 .sec.green .asset canvas { box-shadow: 0 0 0 1px rgb(255 255 255 / .2); } .public .top.dark .pass { background: var(--yellow); color: var(--deep); box-shadow: none; }
 

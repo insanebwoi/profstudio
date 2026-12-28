@@ -102,7 +102,8 @@
   const STORY = [['put-yourself-in', 'Put yourself in Profcon', 'Add your photo to the ring'], ['which-guided', 'What guided your day?', 'Put a poll over the two boxes'], ['which-tile', 'Which tile are you?', 'Add a question: your course?'],
     ['profcon-ready', 'Am I Profcon ready?', 'Tick your boxes, then post'], ['tag-your-gang', 'Tag your Profcon gang', 'Mention three friends']];
   // the ones that move: [look in story.js, file, name, tip, what it shows]
-  const FILM = [['path', 'the-right-path', 'The right path', 'Add a link: your pass', 'a dot leaves its loop and follows one road past 8, 9 and 10 January into the Profcon ring'],
+  const FILM = [['dp', 'change-your-dp', 'Change your DP', 'Add a link: this website', 'a Gen M profile picture flips over into a Profcon one, with a new one every day'],
+    ['path', 'the-right-path', 'The right path', 'Add a link: your pass', 'a dot leaves its loop and follows one road past 8, 9 and 10 January into the Profcon ring'],
     ['pause', 'press-pause', 'Press pause', 'Post it late at night', 'an endless feed freezes and the pause sign turns into the Profcon ring'],
     ['since', 'since-1995', 'Since 1995', 'Ask: which was your first?', 'the years count up from 1995 to 2027 and build the ring of the 30th Profcon'],
     ['place', 'your-place', 'Your place', 'Mention who is coming', 'future doctors, engineers, teachers, lawyers and founders, then a ring with one place open for you'],
@@ -128,7 +129,7 @@
     let stopped = calm;                                          // less motion: a still picture until Play is pressed
     const roll = (on) => { if (on) film.play(); else film.pause(); b.textContent = film.paused ? 'Play' : 'Pause'; b.setAttribute('aria-label', `${b.textContent}: ${FILM[i][2]}`); };
     b.onclick = (e) => { e.stopPropagation(); stopped = !film.paused; roll(!stopped); };
-    if (calm) film.at([10.3, 9.8, 7.5, 9.8, 14][i]);
+    if (calm) film.at([6.6, 10.3, 9.8, 7.5, 9.8, 14][i]);
     new IntersectionObserver(([e]) => roll(e.isIntersecting && !stopped), { threshold: .3 }).observe(cv);
   });
   async function storyFile(i) {

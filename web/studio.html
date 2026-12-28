@@ -206,6 +206,11 @@
       <h2 class="asset-h" data-i18n="assets_reels">Reel frames</h2>
       <div class="asset-grid reels" id="reelGrid"></div>
     </div></div>
+    <div class="sec"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_outros">Moving reel frames</h2>
+      <p class="hint" data-i18n="assets_outros_hint">Add your video. The frame keeps moving around it, and when the video ends it opens into a 3 second outro.</p>
+      <div class="asset-grid reels" id="outroGrid"></div>
+    </div></div>
   </section>
 
   <!-- PROGRAMME (public) -->
@@ -476,9 +481,16 @@
         <label class="asset-zoom"><span data-i18n="asset_zoom">Zoom</span><input type="range" id="assetZoom" min="1" max="3" step="0.01" value="1"></label>
         <p class="sub" data-i18n="asset_drag">Drag the picture to move it.</p>
       </div>
+      <label class="asset-end" id="assetEndRow" hidden><span data-i18n="asset_ending">Ending</span><select class="select" id="assetEnd"><option value="" data-i18n="asset_no_ending">No outro</option></select></label>
       <button class="btn primary" id="assetVideo" hidden data-i18n="asset_make_video">Make video</button>
+      <div id="assetCaption" class="asset-caption" hidden>
+        <div class="asset-caption-h"><b data-i18n="caption">Caption</b><button class="btn small ghost" id="assetCopy" data-i18n="copy_caption">Copy caption</button></div>
+        <p id="assetCapText" tabindex="0"></p>
+      </div>
+      <button class="btn primary" id="assetShareCap" hidden data-i18n="share_caption">Share with caption</button>
       <button class="btn primary" id="assetShare" hidden data-i18n="share">Share</button>
       <button class="btn ghost" id="assetSave" hidden data-i18n="save_image">Save image</button>
+      <p class="sub" id="assetOutroNote" hidden data-i18n="asset_outro_note">The frame loops until your video ends, then the outro plays. The outro alone is 3 seconds, with no sound.</p>
       <div id="assetBar" aria-live="polite" hidden><div class="progress"><div></div></div><p class="sub" id="assetMsg"></p></div>
       <button class="btn ghost" id="assetPng" hidden data-i18n="asset_png">Download frame (PNG)</button>
       <p class="sub" id="assetPngNote" hidden data-i18n="asset_png_note">Transparent. Put it on top of your clip in CapCut, InShot or VN.</p>
@@ -501,6 +513,7 @@
 <script src="media.js"></script>
 <script src="scan.js"></script>
 <script src="live.js"></script>
+<script src="outro.js"></script>
 <script src="assets.js"></script>
 <script src="nav.js"></script>
 <script src="app.js"></script>

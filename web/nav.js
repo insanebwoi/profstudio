@@ -5,9 +5,9 @@
   const to = (h) => (studio ? '' : 'studio.html') + h;
   const words = {
     en: { bar: 'Main', home: 'Home', photos: 'Photos', create: 'Create', hl: 'Highlights', prog: 'Programme', make: 'What do you want to make?', close: 'Close',
-      dp: 'Profile picture', dp_s: 'Your face in the Profcon ring', reel: 'Reel frame', reel_s: 'Put your clip in a Profcon frame', story: 'Insta story', story_s: 'Ten ready to post, five move', card: 'Photo card', card_s: 'From the event photos you are in', stick: 'Sticker', stick_s: 'For WhatsApp, with your name' },
+      dp: 'Profile picture', dp_s: 'Your face in the Profcon ring', reel: 'Reel frame', reel_s: 'Put your clip in a Profcon frame', story: 'Insta story', story_s: 'Eleven ready to post, six move', card: 'Photo card', card_s: 'From the event photos you are in', stick: 'Sticker', stick_s: 'For WhatsApp, with your name' },
     ml: { bar: 'പ്രധാന മെനു', home: 'ഹോം', photos: 'ഫോട്ടോകൾ', create: 'ഉണ്ടാക്കാം', hl: 'ഹൈലൈറ്റ്സ്', prog: 'പരിപാടി', make: 'എന്താണ് ഉണ്ടാക്കേണ്ടത്?', close: 'അടയ്ക്കൂ',
-      dp: 'പ്രൊഫൈൽ ചിത്രം', dp_s: 'Profcon റിങ്ങിൽ നിങ്ങളുടെ മുഖം', reel: 'റീൽ ഫ്രെയിം', reel_s: 'നിങ്ങളുടെ വീഡിയോ Profcon ഫ്രെയിമിൽ', story: 'ഇൻസ്റ്റ സ്റ്റോറി', story_s: 'പോസ്റ്റ് ചെയ്യാൻ റെഡിയായ പത്തെണ്ണം', card: 'ഫോട്ടോ കാർഡ്', card_s: 'നിങ്ങളുള്ള ഇവന്റ് ഫോട്ടോകളിൽ നിന്ന്', stick: 'സ്റ്റിക്കർ', stick_s: 'നിങ്ങളുടെ പേരുമായി, വാട്ട്സ്ആപ്പിന്' },
+      dp: 'പ്രൊഫൈൽ ചിത്രം', dp_s: 'Profcon റിങ്ങിൽ നിങ്ങളുടെ മുഖം', reel: 'റീൽ ഫ്രെയിം', reel_s: 'നിങ്ങളുടെ വീഡിയോ Profcon ഫ്രെയിമിൽ', story: 'ഇൻസ്റ്റ സ്റ്റോറി', story_s: 'പോസ്റ്റ് ചെയ്യാൻ റെഡിയായ പതിനൊന്നെണ്ണം', card: 'ഫോട്ടോ കാർഡ്', card_s: 'നിങ്ങളുള്ള ഇവന്റ് ഫോട്ടോകളിൽ നിന്ന്', stick: 'സ്റ്റിക്കർ', stick_s: 'നിങ്ങളുടെ പേരുമായി, വാട്ട്സ്ആപ്പിന്' },
   };
   const lang = () => (studio && localStorage.getItem('ps-lang') === 'ml' ? 'ml' : 'en');     // the home page is in English
   const n = 'M-18.6-19.6V1a18.6 18.6 0 0 0 37.2 0V-19.6H7.15V1a7.15 7.15 0 0 1-14.3 0V-19.6Z';
