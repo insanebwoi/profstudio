@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Start ProfStudio. Open http://localhost:8765 on this computer;
+# Start ProfStudio. Open http://localhost:8765/studio.html on this computer;
 # phones on the same Wi-Fi can use the address shown under "Share".
 cd "$(dirname "$0")"
 export DYLD_LIBRARY_PATH=/opt/homebrew/opt/expat/lib

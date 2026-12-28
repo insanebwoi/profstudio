@@ -205,7 +205,7 @@ def status(req: Request):
         out |= {"sources": [dict(r) | {"photos": store.one("SELECT COUNT(*) n FROM photos WHERE source_id=?",
                                                             (r["id"],))["n"]}
                             for r in store.q("SELECT * FROM sources ORDER BY id")],
-                "lan_url": f"http://{lan_ip()}:{PORT}", "auto_minutes": indexer.auto_minutes,
+                "lan_url": f"http://{lan_ip()}:{PORT}/studio.html", "auto_minutes": indexer.auto_minutes,
                 "user": CREDS["user"]}
     return out
 
@@ -597,7 +597,7 @@ def publish_status(req: Request):
 def qr(url: str | None = None):
     import qrcode
     import qrcode.image.svg
-    img = qrcode.make(url or f"http://{lan_ip()}:{PORT}", image_factory=qrcode.image.svg.SvgPathImage,
+    img = qrcode.make(url or f"http://{lan_ip()}:{PORT}/studio.html", image_factory=qrcode.image.svg.SvgPathImage,
                       box_size=12, border=2)
     buf = io.BytesIO()
     img.save(buf)

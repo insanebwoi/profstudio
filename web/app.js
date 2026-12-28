@@ -48,7 +48,7 @@
   const feat = (k) => !!(S.status && S.status.features && S.status.features[k]);
   const settings = () => (S.status && S.status.settings) || {};
   const eventName = () => (S.status && S.status.event) || 'Profcon';
-  const site = () => (settings().site_url || (location.origin + location.pathname.replace(/index\.html$/, ''))).replace(/\/+$/, '');
+  const site = () => (settings().site_url || (location.origin + location.pathname.replace(/(index|studio)\.html$/, ''))).replace(/\/+$/, '');
   const shareUrl = (token) => `${site()}/#/s/${token}`;
   const hit = (k, ids) => { if (feat('stats')) post('api/hit', { k, ids }).catch(() => {}); };
   const tagName = (i) => ((S.status && S.status.tags) || [])[i] || '';

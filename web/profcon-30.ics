@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MSM Kerala//30th Profcon//EN
+BEGIN:VEVENT
+UID:profcon-30@msmkerala.in
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270111
+SUMMARY:30th Profcon
+LOCATION:Khayaal Palace\, Mankada\, Malappuram
+DESCRIPTION:Beyond the Algorithm. Guided by Revelation. https://profcon.msmkerala.in/register
+END:VEVENT
+END:VCALENDAR

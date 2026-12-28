@@ -2,7 +2,7 @@
   "name": "ProfStudio · Find your photos",
   "short_name": "ProfStudio",
   "description": "Take a selfie and find every event photo you are in.",
-  "start_url": "./#/findme",
+  "start_url": "./studio.html#/findme",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFDD00",

@@ -7,6 +7,10 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 - Downloads, zips, frames, cards and reels are all made in the browser.
 - New photos added to Drive go live on the website by themselves every hour (GitHub Actions).
 
+## Landing page
+
+`/` is the 30th Profcon landing page (`web/index.html`, `home.css`, `home.js`); the photo studio is at `/studio.html`. Old links (`/#/findme`, `/#/s/…`, `/#/live/…`) still open the studio. It follows the 30th Profcon Design System, and every graphic is drawn from the logo's n and ring. Campus visits are the `<li>` items in `#stops`; past ones fade by themselves. The calendar file is `web/profcon-30.ics`.
+
 ## Features
 
 ### For attendees (public link)
@@ -72,7 +76,7 @@ This makes the Python environment and downloads the models into `models/`: face 
 ./run.sh
 ```
 
-Open http://localhost:8765 → **Studio** → paste the Drive folder link → **Add**. Subfolders (Day 1, Day 2, …) become filter chips.
+Open http://localhost:8765/studio.html → **Studio** → paste the Drive folder link → **Add**. Subfolders (Day 1, Day 2, …) become filter chips.
 
 **The Drive folder must be shared as "Anyone with the link → Viewer".** No Google login is needed. For very large folders a free Google API key (Drive API) makes listing faster — put `GOOGLE_API_KEY=…` in `.env` (and as a GitHub Actions secret for the hourly update).
 
