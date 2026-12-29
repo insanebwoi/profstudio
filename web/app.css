@@ -742,6 +742,18 @@ html[lang=ml] .band h1 { font-size: clamp(32px, 4.4vw, 66px); line-height: 1.35;
 .page .empty { background: var(--paper); border-radius: 28px; color: var(--deep); font-size: 19px; padding: 56px 24px; } .page .empty::before { content: ""; display: block; width: 92px; height: 92px; margin: 0 auto 18px; background: url(img/mark.svg) center/contain no-repeat; }
 
 /* asset library */
+.parts { position: sticky; top: 84px; z-index: 5; display: grid; justify-content: center; margin: -30px var(--pad) 0; pointer-events: none; }
+.parts > div { position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 9999px; max-width: 100%; overflow-x: auto; scrollbar-width: none; pointer-events: auto; } .parts > div::-webkit-scrollbar { display: none; }
+.parts button { flex: none; min-height: 48px; padding: 0 20px; border: 0; border-radius: 9999px; background: none; color: var(--deep); font: 700 16px/1 var(--display); white-space: nowrap; }
+.parts button:hover { background: rgb(255 255 255 / .75); } .parts button.on { background: var(--g1); color: #fff; } .parts button:focus-visible { outline-offset: -3px; }
+html[lang=ml] .parts button { font-family: "Dhikk", var(--display); font-weight: 400; }
+@media (max-width: 860px) { .parts { top: 62px; margin: -26px 0 0; grid-template-columns: minmax(0, 1fr); padding: 0 12px; } .parts button { min-height: 44px; padding: 0 16px; font-size: 15px; } }
+/* visitors: once the page is scrolled the top bar steps aside and this menu takes its place */
+.public .top { transition: opacity .2s, visibility .2s; } .public:has(#view-assets.on) .top.away { opacity: 0; visibility: hidden; } .public .parts { top: 14px; }
+@media (max-width: 760px) {                                /* phones: all six at once, three in a row */
+  .parts > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 26px; overflow: visible; }
+  .parts button { min-height: 42px; padding: 0 2px; font-size: clamp(12px, 3.7vw, 16px); }
+}
 .sec { padding: clamp(40px, 5vw, 72px) 0; } .sec.tint { background: var(--paper); } .sec.green { background: var(--g1); color: #fff; }
 .sec .asset-h { margin: 0 0 8px; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.08; } .sec .hint { font-size: 18px; margin: 0; } .sec .asset-grid { margin-top: 26px; max-width: none; }
 .sec.green .asset-h { color: var(--yellow); } .sec.green .asset span { color: rgb(255 255 255 / .85); }

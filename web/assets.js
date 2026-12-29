@@ -788,14 +788,28 @@ ___________________
       await new Promise((r) => setTimeout(r));            // keep the page responsive
     }
   }
+  // the menu under the yellow band: jumps to a section and shows which one is on the screen
+  const PARTS = { posters: '#posterGrid', dps: '#readyGrid', photo: '#dpGrid', reels: '#reelGrid', outros: '#outroGrid', wallpapers: '#wallGrid' };
+  const partOf = (k) => $(PARTS[k]).closest('.sec'), tabs = [...document.querySelectorAll('#assetParts button')], strip = $('#assetParts > div');
+  const toPart = (k, behavior) => window.scrollTo({ top: partOf(k).getBoundingClientRect().top + scrollY - $('#assetParts').offsetHeight - parseFloat(getComputedStyle($('#assetParts')).top) + 12, behavior });
+  let here = null;
+  function where() {
+    if (strip.offsetParent === null) return;
+    const line = innerHeight * 0.4, end = scrollY + innerHeight > document.documentElement.scrollHeight - 4;
+    const now = end ? 'wallpapers' : Object.keys(PARTS).filter((k) => partOf(k).getBoundingClientRect().top <= line).pop() || null;
+    if (now === here) return;
+    here = now;
+    tabs.forEach((b) => { const on = b.dataset.part === now; b.classList.toggle('on', on); if (on) { b.setAttribute('aria-current', 'true'); strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } else b.removeAttribute('aria-current'); });
+  }
+  tabs.forEach((b) => (b.onclick = () => toPart(b.dataset.part, calm.matches ? 'instant' : 'smooth')));
+  window.addEventListener('scroll', where, { passive: true });
   let built = false;
   /** want: nothing, 'reels', or a design id such as 'reel-ignite' (links from the home page). */
   async function show(want) {
     if (!built) { built = true; buildGrid($('#posterGrid'), POSTER); buildGrid($('#readyGrid'), READY); buildGrid($('#dpGrid'), DP); buildGrid($('#reelGrid'), REEL); buildGrid($('#outroGrid'), OUTRO); buildGrid($('#wallGrid'), WALL); }
     paintGrid().catch(() => PS.toast(t('assets_offline')));
     playOutros();
-    const part = { reels: '#reelGrid', outros: '#outroGrid', wallpapers: '#wallGrid' }[want];
-    if (part) { const h = $(part).parentNode.querySelector('h2'); h.style.scrollMarginTop = '110px'; h.scrollIntoView(); } else window.scrollTo(0, 0);
+    if (PARTS[want]) toPart(want, 'instant'); else window.scrollTo(0, 0);
     await handed();
     const d = EVERY.find((x) => x.id === want);
     if (d) openMaker(d);
