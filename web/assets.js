@@ -463,6 +463,15 @@
       } },
   ];
 
+  /** The same row at any size: k is the scale, dh the height of the day boxes, lw the logo width. y is the top. */
+  function signAt(c, y, field, { k = 1, lw = 372, dh = 62, gap = 36 } = {}) {
+    const w = lw + gap + datesW(dh), x = -w / 2, high = dh * 2.08;
+    c.save(); c.translate(540, y); c.scale(k, k);
+    lockup(c, field === 'yellow' ? 'color' : 'yellow', x, (high - lw * 246 / 823) / 2, lw);
+    dates(c, x + lw + gap, 0, dh, field, true);
+    c.restore();
+  }
+  // every photo DP carries the logo, the dates and the place
   const DP = [
     { id: 'dp-ring', name: 'Ring', win: [170, 170, 740, 740],
       draw(c) {
@@ -470,7 +479,9 @@
         c.drawImage(A.mark, 14, 14, 1052, 1052);
         circle(c, 540, 540, 354); fill(c, YELLOW);
         circle(c, 540, 540, 338); punch(c);
-        pill(c, 'I’m attending', 540, 862, 104, GREEN, YELLOW);
+        rect(c, 176, 744, 728, 186, 66); fill(c, YELLOW); rect(c, 188, 756, 704, 162, 56); fill(c, GREEN);
+        signAt(c, 774, 'green');
+        pill(c, 'I’m attending', 540, 716, 70, GREEN, YELLOW);
       } },
     { id: 'dp-wave', name: 'Wave', win: [0, 0, 1080, 800],
       draw(c) {
@@ -478,7 +489,7 @@
         wave(-22); fill(c, WHITE);
         wave(0); fill(c, YELLOW);
         c.save(); wave(0); c.clip(); texture(c, 'monoG', 900, 1000, 620, 0.06); c.restore();
-        lockup(c, 'color', 262, 798, 556);
+        signAt(c, 796, 'yellow', { k: 1.08 });
       } },
     { id: 'dp-dates', name: 'Dates', win: [40, 40, 1000, 700],
       draw(c) {
@@ -488,31 +499,28 @@
         circle(c, 540, 540, 512); fill(c, YELLOW); c.restore();
         c.save(); c.beginPath(); c.rect(0, 0, 1080, 728); c.clip();
         circle(c, 540, 540, 494); punch(c); c.restore();
-        dates(c, 540 - datesW(104) / 2, 772, 104, 'green', true);
+        signAt(c, 772, 'green', { lw: 366, dh: 84 });
       } },
     { id: 'dp-theme', name: 'Theme', win: [30, 30, 1020, 1020],
       draw(c) {
         c.fillStyle = YELLOW; c.fillRect(0, 0, 1080, 1080);
         circle(c, 540, 540, 506); punch(c);
         c.save(); circle(c, 540, 540, 506); c.clip();
-        poly(c, [[-60, 812], [1140, 690], [1140, 1160], [-60, 1160]], 0); fill(c, WHITE);
-        poly(c, [[-60, 834], [1140, 712], [1140, 1160], [-60, 1160]], 0); fill(c, GREEN);
+        poly(c, [[-60, 792], [1140, 670], [1140, 1160], [-60, 1160]], 0); fill(c, WHITE);
+        poly(c, [[-60, 814], [1140, 692], [1140, 1160], [-60, 1160]], 0); fill(c, GREEN);
         texture(c, 'monoW', 300, 1080, 560, 0.07);
         c.restore();
-        lockup(c, 'yellow', 212, 846, 336);
-        sticker(c, 752, 774, 316);
+        signAt(c, 814, 'green', { k: 0.94 });
+        sticker(c, 790, 670, 250);
       } },
     { id: 'dp-glass', name: 'Glass', win: [36, 36, 1008, 1008],
-      pane: (c) => rect(c, 210, 768, 660, 152, 75),
+      pane: (c) => rect(c, 190, 738, 700, 168, 75),
       draw(c) {
         backdrop(c, 1080, 1080);
         circle(c, 540, 540, 512); fill(c, WHITE);
         circle(c, 540, 540, 496); punch(c);
-        glass(c, 210, 768, 660, 152, 75);
-        circle(c, 286, 844, 58); fill(c, WHITE);
-        c.drawImage(A.mark, 238, 796, 96, 96);
-        text(c, 'See you at Profcon', 366, 836, 50, 700, GREEN, { max: 470 });
-        text(c, '8–10 January 2027, Malappuram', 366, 882, 30, 500, '#2c3a32', { max: 470, font: SANS });
+        glass(c, 190, 738, 700, 168, 75);
+        signAt(c, 757, 'yellow', { k: 0.98 });
       } },
   ];
 
