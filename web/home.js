@@ -46,6 +46,23 @@
   const dpc = $('#dpc'), dx = dpc.getContext('2d'), dp = $('#dp');
   let face = null, pos = { x: .5, y: .35 };
   const disc = (r) => { dx.beginPath(); dx.arc(540, 540, r, 0, 7); };
+  const box = (x, y, w, h, r, color) => { dx.fillStyle = color; dx.beginPath(); dx.roundRect(x, y, w, h, r); dx.fill(); };
+  const label = (t, x, y, size, color, wide = 0) => {                                            // wide: as wide as the date boxes
+    const font = (z) => { dx.font = `700 ${z}px "All Round Gothic", "Cooper Hewitt", system-ui, sans-serif`; };
+    font(size); if (wide) { size *= wide / dx.measureText(t).width; font(size); }
+    dx.textAlign = 'center'; dx.textBaseline = 'alphabetic'; dx.fillStyle = color; dx.fillText(t, x, y); return size;
+  };
+  const logo = new Image(); logo.src = 'img/home/lockup-yellow.svg';
+  /** Logo, dates and place on a green card, placed as in the studio's "Ring" design. */
+  function card() {
+    box(176, 744, 728, 186, 66, Y); box(188, 756, 704, 162, 56, G[0]);
+    if (logo.complete && logo.naturalWidth) dx.drawImage(logo, 227, 783, 372, 372 * logo.naturalHeight / logo.naturalWidth);
+    label('2027 JANUARY', 744, 795, 37, '#fff', 218);
+    ['08', '09', '10'].forEach((d, i) => { box(635 + i * 73.8, 805, 70.7, 62, 17, Y); label(d, 670.4 + i * 73.8, 854, 50, G[0]); });
+    label('MALAPPURAM', 744, 903, 37, '#fff', 218);
+    dx.font = '700 38px "All Round Gothic", "Cooper Hewitt", system-ui, sans-serif'; const w = dx.measureText('I’m attending').width + 74;
+    box(540 - w / 2, 681, w, 70, 35, G[0]); label('I’m attending', 540, 730, 38, Y);
+  }
   function drawDP() {
     dx.clearRect(0, 0, 1080, 1080); dx.fillStyle = face ? Y : '#FFF3A6'; dx.fillRect(0, 0, 1080, 1080);
     const k = 1052 / D;
@@ -61,8 +78,7 @@
     }
     dx.restore();
     if (face) {
-      dx.font = '700 60px "Cooper Hewitt"'; dx.textAlign = 'center'; dx.textBaseline = 'middle'; const t = 'I’m attending', w = dx.measureText(t).width + 92;
-      dx.fillStyle = G[0]; dx.beginPath(); dx.roundRect(540 - w / 2, 810, w, 104, 52); dx.fill(); dx.fillStyle = Y; dx.fillText(t, 540, 865);
+      card();
     }
   }
   const say = (m) => { let e = $('.say'); if (!e) { e = document.createElement('p'); e.className = 'say'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = m; e.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove('on'), 3200); };
@@ -92,7 +108,7 @@
     const b = await jpg(), f = new File([b], 'my-profcon-dp.jpg', { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (_) { /* closed the share sheet */ } } else keep(b);
   };
-  drawDP(); if (document.fonts) document.fonts.load('700 60px "Cooper Hewitt"').then(drawDP, () => {});
+  drawDP(); if (document.fonts) document.fonts.load('700 60px "All Round Gothic"', 'Days 0123').then(drawDP, () => {}); logo.decode().then(drawDP, () => {});
 
   // ------------------------------------------------ reel frames
   $('#strip').innerHTML = [['ignite', 'Ignite'], ['theme', 'Theme'], ['ring', 'Ring'], ['wave', 'Wave'], ['speaker', 'Speaker'], ['motto', 'Right path'], ['glass', 'Glass'], ['arch', 'Arch'], ['session', 'Session']]
