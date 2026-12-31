@@ -1,4 +1,4 @@
-/* Asset library: 6 posters, 10 ready-made DPs (no photo), 5 profile pictures and 10 reel frames in the 30th Profcon poster style.
+/* Asset library: 11 posters, 10 ready-made DPs (no photo), 5 profile pictures and 10 reel frames in the 30th Profcon poster style.
    The rules come from the Profcon design system: two fields (green and yellow) that meet in a
    diagonal, straight or wave fold, the theme sticker tilted on the fold, the three day boxes,
    one faint texture made of the logo's shapes, and always the real logo file.
@@ -238,6 +238,103 @@
         c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
         header(c, 'green'); footer(c, 'yellow', EVENT.studio);
         text(c, 'A new one every day for 10 days.', 108, 446, 36, 400, WHITE);
+      } },
+    { id: 'poster-next-year', name: 'Next year',
+      draw(c) {
+        c.fillStyle = YELLOW; c.fillRect(0, 0, 1080, 1350);
+        text(c, 'You said “next year”.', 108, 300, 78, 400, GREEN, { max: 864 });
+        text(c, 'It’s next year.', 108, 390, 96, 700, GREEN);
+        // a split-flap year; the last number has just turned
+        const top = 446, w = 204, h = 380, mid = top + h / 2;
+        ['2', '0', '2', '7'].forEach((d, i) => { const x = 108 + i * 220; rect(c, x, top, w, h, 40); fill(c, i === 3 ? '#009444' : GREEN); text(c, d, x + w / 2, top + 297, 300, 700, i === 3 ? YELLOW : WHITE, { align: 'center', max: 186 }); });
+        for (let i = 0; i < 4; i++) { const l = 108 + i * 220; c.fillStyle = YELLOW; c.fillRect(l - 8, mid - 3, w + 16, 6); for (const p of [l - 2, l + w - 12]) { rect(c, p, mid - 26, 14, 52, 7); fill(c, '#00371B'); } }
+        text(c, 'See you on 8, 9, 10 January.', 108, 900, 48, 400, GREEN, { max: 864 });
+        c.fillStyle = GREEN; c.fillRect(0, 960, 1080, 390);
+        header(c, 'yellow'); footer(c, 'green');
+      } },
+    { id: 'poster-call', name: 'Incoming call',
+      draw(c) {
+        c.fillStyle = '#00371B'; c.fillRect(0, 0, 1080, 1350);
+        // the caller, ringing
+        c.save(); c.beginPath(); c.rect(0, 0, 1080, 960); c.clip();
+        [[520, '#003c1e'], [400, '#004223'], [285, '#004d2b'], [172, '#009444']].forEach(([r, col]) => { circle(c, 540, 610, r); fill(c, col); }); c.restore();
+        circle(c, 540, 610, 134); fill(c, YELLOW); c.drawImage(A.mark, 540 - 118, 610 - 118, 236, 236);
+        text(c, 'The right path', 108, 300, 78, 400, WHITE);
+        text(c, 'is calling.', 108, 388, 92, 700, YELLOW);
+        // slide to answer
+        rect(c, 108, 806, 864, 124, 61.5); fill(c, WHITE);
+        circle(c, 170, 868, 50); fill(c, '#009444');
+        c.save(); c.translate(170, 868); c.scale(2.35, 2.35); c.translate(-12, -12);
+        c.fillStyle = WHITE; c.fill(new Path2D('M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z')); c.restore();
+        text(c, 'slide to answer', 540, 886, 52, 400, GREEN, { align: 'center' });
+        c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round';
+        ['#D7DF23', '#8DC63F', '#009444'].forEach((col, i) => { const x = 846 + i * 32; c.strokeStyle = col; c.beginPath(); c.moveTo(x, 846); c.lineTo(x + 20, 868); c.lineTo(x, 890); c.stroke(); });
+        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
+        header(c, 'green'); footer(c, 'yellow');
+      } },
+    { id: 'poster-seat', name: 'Your seat',
+      draw(c) {
+        c.fillStyle = GREEN; c.fillRect(0, 0, 1080, 1350);
+        text(c, 'This seat is taken.', 108, 300, 78, 400, WHITE, { max: 864 });
+        text(c, 'By you.', 108, 392, 100, 700, YELLOW);
+        // the hall from the back row
+        c.save(); c.beginPath(); c.rect(0, 0, 1080, 960); c.clip();
+        const seat = (x, y, w, back, edge) => { rect(c, x - w / 2, y, w, 420, w * 0.27); fill(c, edge); rect(c, x - w / 2 + w * 0.05, y + w * 0.07, w * 0.9, 420, w * 0.23); fill(c, back); };
+        [[116, 446, '#00592f', '#007a42'], [150, 520, '#00733c', '#00984f'], [196, 620, '#00904a', '#2fb457']].forEach(([w, y, back, edge], r) => {
+          const step = w * 1.08; for (let i = -6; i <= 6; i++) seat(540 + (i + (r % 2 ? 0.5 : 0)) * step, y, w, back, edge);
+        });
+        for (let i = -3; i <= 3; i++) if (i) seat(540 + i * 286, 748, 264, '#39B54A', '#8DC63F');
+        seat(540, 728, 264, YELLOW, '#fff3a0');
+        c.drawImage(A.mark, 540 - 76, 768, 152, 152);
+        c.restore();
+        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
+        header(c, 'green'); footer(c, 'yellow');
+      } },
+    { id: 'poster-cassette', name: 'Since 1995',
+      draw(c) {
+        c.fillStyle = YELLOW; c.fillRect(0, 0, 1080, 1350);
+        text(c, 'Everything changed.', 108, 300, 78, 400, GREEN, { max: 864 });
+        text(c, 'The right path didn’t.', 108, 386, 84, 700, GREEN, { max: 864 });
+        // a tape from the year of the first Profcon; its reels are the logo
+        rect(c, 108, 436, 864, 480, 48); fill(c, GREEN);
+        for (const [x, y] of [[138, 466], [942, 466], [138, 886], [942, 886]]) { circle(c, x, y, 9); fill(c, '#00371B'); }
+        rect(c, 168, 474, 744, 318, 30); fill(c, WHITE);
+        text(c, 'First Profcon', 208, 541, 50, 400, GREEN); text(c, '1995', 872, 543, 62, 700, GREEN, { align: 'right' });
+        ['#8DC63F', '#39B54A', '#009444'].forEach((col, i) => { c.fillStyle = col; c.fillRect(168, 566 + i * 14, 744, 14); });
+        rect(c, 258, 626, 564, 146, 73); fill(c, '#00371B');
+        rect(c, 440, 650, 200, 98, 14); fill(c, '#D7DF23');
+        for (const x of [345, 735]) { circle(c, x, 699, 64); fill(c, YELLOW); c.drawImage(A.mark, x - 58, 641, 116, 116); }
+        c.beginPath(); c.moveTo(266, 916); c.lineTo(296, 820); c.lineTo(784, 820); c.lineTo(814, 916); c.closePath(); fill(c, '#009444');
+        for (const [x, r] of [[352, 13], [446, 9], [634, 9], [728, 13]]) { circle(c, x, 874, r); fill(c, YELLOW); }
+        c.fillStyle = GREEN; c.fillRect(0, 960, 1080, 390);
+        header(c, 'yellow'); footer(c, 'green');
+      } },
+    { id: 'poster-reroute', name: 'Rerouting',
+      draw(c) {
+        c.fillStyle = GREEN; c.fillRect(0, 0, 1080, 1350);
+        text(c, 'Feeling lost?', 108, 300, 78, 400, WHITE);
+        text(c, 'Rerouting...', 108, 388, 92, 700, YELLOW);
+        // a map app: the way you were going, and the way there
+        c.save(); rect(c, 84, 436, 912, 474, 56); fill(c, '#dcebd9'); c.clip();
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        const line = (pts, w, col, r = 46) => { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) c.arcTo(...pts[i], ...pts[i + 1], r); c.lineTo(...pts[pts.length - 1]); c.stroke(); };
+        rect(c, 560, 700, 210, 130, 30); fill(c, '#b9dba6'); rect(c, 110, 610, 120, 100, 26); fill(c, '#b9dba6');
+        [[[60, 740], [1020, 740]], [[60, 590], [1020, 590]], [[290, 420], [290, 930]], [[520, 420], [520, 930]], [[800, 420], [800, 930]], [[60, 880], [420, 660], [1020, 480]]].forEach((p) => line(p, 26, WHITE, 60));
+        c.save(); c.setLineDash([2, 26]); line([[290, 850], [290, 740], [160, 740], [160, 590], [60, 590]], 13, '#8b988e', 40); c.restore();
+        line([[290, 850], [520, 850], [520, 740], [800, 740], [800, 640]], 30, '#00371B'); line([[290, 850], [520, 850], [520, 740], [800, 740], [800, 640]], 20, '#009444');
+        c.restore();
+        circle(c, 290, 850, 32); fill(c, WHITE); circle(c, 290, 850, 21); fill(c, '#39B54A');
+        // the pin
+        c.save(); c.shadowColor = 'rgba(0,40,20,.35)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+        c.beginPath(); c.arc(800, 552, 92, Math.PI * 0.8, Math.PI * 0.2); c.lineTo(800, 716); c.closePath(); fill(c, GREEN); c.restore();
+        circle(c, 800, 552, 78); fill(c, YELLOW); c.drawImage(A.mark, 730, 482, 140, 140);
+        // the next instruction
+        rect(c, 116, 468, 470, 118, 34); fill(c, YELLOW);
+        c.lineWidth = 14; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = GREEN;
+        c.beginPath(); c.moveTo(160, 556); c.lineTo(160, 536); c.arcTo(160, 512, 184, 512, 24); c.lineTo(216, 512); c.moveTo(196, 490); c.lineTo(218, 512); c.lineTo(196, 534); c.stroke();
+        text(c, 'Take the', 250, 514, 34, 400, GREEN); text(c, 'right path', 249, 562, 54, 700, GREEN, { max: 310 });
+        c.fillStyle = YELLOW; c.fillRect(0, 960, 1080, 390);
+        header(c, 'green'); footer(c, 'yellow');
       } },
     { id: 'poster-settings', name: 'Change your settings',
       draw(c) {
@@ -665,43 +762,22 @@
       } },
   ];
   POSTER.forEach((x) => Object.assign(x, { kind: 'poster', ready: true, W: 1080, H: 1350 }));
-  // the text that goes with a poster: its own first lines, then the team's caption
+  // the text that goes with a poster: its own first lines (the rest is in caption.js)
   const OPENING = {
     'poster-dp': `Gen M, change your DP.\nA new Profcon DP every day for 10 days.\nhttps://${EVENT.studio}/#today`,
+    'poster-next-year': 'You said “next year”.\nIt’s next year.\n\nSend this to the friend who always says it.',
+    'poster-call': 'The right path is calling.\nWill you answer?',
+    'poster-seat': 'This seat is taken.\nBy you.\n\nTag the friend for the seat next to yours.',
+    'poster-cassette': 'Everything changed.\nThe right path didn’t.\n\nThe first Profcon was in 1995. Ask your seniors: which was your first?',
+    'poster-reroute': 'Feeling lost?\nRerouting...\n\nTo the right goal, through the right path.',
     'poster-settings': 'Follow the algorithm: off.\nGuided by Revelation: on.',
     'poster-chat': 'Where will you be on\n8, 9, 10 January?',
     'poster-recharge': 'Your phone is charged.\nAre you?',
     'poster-weekend': 'Your weekend\nis booked.',
     'poster-search': 'Some answers are\nbeyond the algorithm.',
   };
-  const caption = (d) => `${OPENING[d.id]}
-
-Let's Profcon💛💚
-
-
-𝙱𝙴𝚈𝙾𝙽𝙳 𝚃𝙷𝙴
-𝐀𝐋𝐆𝐎𝐑𝐈𝐓𝐇𝐌
-𝙶𝚄𝙸𝙳𝙴𝙳 𝙱𝚈
-𝐑𝐄𝐕𝐄𝐋𝐀𝐓𝐈𝐎𝐍
-
-
-𝟯𝟬ᵗʰ 𝗣𝗥𝗢𝗙𝗖𝗢𝗡
-Professional Students International Conference
-
-
-REGISTER NOW
-https://${EVENT.url}
-
-
-ᴛᴏ ᴛʜᴇ ʀɪɢʜᴛ ɢᴏᴀʟ...
-ᴛʜʀᴏᴜɢʜ ᴛʜᴇ ʀɪɢʜᴛ ᴩᴀᴛʜ...
-𝟯𝟬ᵗʰ 𝗠𝗦𝗠 𝗣𝗥𝗢𝗙𝗖𝗢𝗡
-𝟬𝟴 | 𝟬𝟵 | 𝟭𝟬
-𝗝𝗔𝗡𝗨𝗔𝗥𝗬 𝟮𝟬𝟮𝟳
-𝗠𝗔𝗟𝗔𝗣𝗣𝗨𝗥𝗔𝗠-𝗠𝗔𝗡𝗞𝗔𝗗𝗔
-
-___________________
-𝗠𝗦𝗠𝗞𝗘𝗥𝗔𝗟𝗔𝗠`;
+  const CAPTION = { poster: (d) => Caption.poster(OPENING[d.id]), dp: (d) => Caption.dp(d.id), wall: (d) => Caption.wall(d.id) };
+  const caption = (d) => (CAPTION[d.kind] ? CAPTION[d.kind](d) : '');
   READY.forEach((x) => Object.assign(x, { kind: 'dp', ready: true, W: 1080, H: 1080 }));
   DP.forEach((x) => Object.assign(x, { kind: 'dp', W: 1080, H: 1080 }));
   REEL.forEach((x) => Object.assign(x, { kind: 'reel', W: 1080, H: 1920 }));
@@ -797,14 +873,14 @@ ___________________
     }
   }
   // the menu under the yellow band: jumps to a section and shows which one is on the screen
-  const PARTS = { posters: '#posterGrid', dps: '#readyGrid', photo: '#dpGrid', reels: '#reelGrid', outros: '#outroGrid', wallpapers: '#wallGrid' };
+  const PARTS = { dps: '#dpGrid', wallpapers: '#wallGrid', posters: '#posterGrid', reels: '#reelGrid', outros: '#outroGrid' };
   const partOf = (k) => $(PARTS[k]).closest('.sec'), tabs = [...document.querySelectorAll('#assetParts button')], strip = $('#assetParts > div');
   const toPart = (k, behavior) => window.scrollTo({ top: partOf(k).getBoundingClientRect().top + scrollY - $('#assetParts').offsetHeight - parseFloat(getComputedStyle($('#assetParts')).top) + 12, behavior });
   let here = null;
   function where() {
     if (strip.offsetParent === null) return;
     const line = innerHeight * 0.4, end = scrollY + innerHeight > document.documentElement.scrollHeight - 4;
-    const now = end ? 'wallpapers' : Object.keys(PARTS).filter((k) => partOf(k).getBoundingClientRect().top <= line).pop() || null;
+    const now = end ? 'outros' : Object.keys(PARTS).filter((k) => partOf(k).getBoundingClientRect().top <= line).pop() || null;
     if (now === here) return;
     here = now;
     tabs.forEach((b) => { const on = b.dataset.part === now; b.classList.toggle('on', on); if (on) { b.setAttribute('aria-current', 'true'); strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } else b.removeAttribute('aria-current'); });
@@ -817,6 +893,7 @@ ___________________
     if (!built) { built = true; buildGrid($('#posterGrid'), POSTER); buildGrid($('#readyGrid'), READY); buildGrid($('#dpGrid'), DP); buildGrid($('#reelGrid'), REEL); buildGrid($('#outroGrid'), OUTRO); buildGrid($('#wallGrid'), WALL); }
     paintGrid().catch(() => PS.toast(t('assets_offline')));
     playOutros();
+    if (want === 'photo') want = 'dps';                    // an older link
     if (PARTS[want]) toPart(want, 'instant'); else window.scrollTo(0, 0);
     await handed();
     const d = EVERY.find((x) => x.id === want);
@@ -875,6 +952,7 @@ ___________________
       drop();
       M.media = m; M.url = url; M.pos = { x: 0.5, y: 0.35, zoom: 1 };
     } catch (_) { URL.revokeObjectURL(url); document.querySelectorAll('.asset-src').forEach((v) => v !== M.media && v.remove()); PS.toast(t('asset_bad_file'), 4000); return; }
+    $('#assetFileDpText').dataset.i18n = 'change_photo'; $('#assetFileDpText').textContent = t('change_photo');
     if (M.design) refresh();
     paintGrid().catch(() => {});
   }
@@ -914,6 +992,7 @@ ___________________
     $('#assetSave').dataset.i18n = saveKey; $('#assetSave').textContent = t(saveKey);
     $('#assetSave').hidden = $('#assetShare').hidden = !d.ready && !live() && (!M.media || (reel && vid));
     $('#assetPng').hidden = $('#assetPngNote').hidden = !reel;
+    $('#assetCaption').hidden = $('#assetShareCap').hidden = !caption(d) || $('#assetShare').hidden;      // a photo DP: once the photo is in
     paint();
     if (live()) loop();
     if (vid) M.media.loop = !live();                         // a moving frame shows its outro before the video starts again
@@ -926,10 +1005,9 @@ ___________________
     stage.parentNode.classList.toggle('round', d.kind === 'dp');
     $('#assetName').textContent = d.name;
     $('#assetBar').hidden = true;
-    const poster = d.kind === 'poster', share = $('#assetShare');
-    $('#assetCaption').hidden = $('#assetShareCap').hidden = !poster;
-    $('#assetCapText').textContent = poster ? caption(d) : ''; $('#assetCapText').scrollTop = 0;
-    share.textContent = t(poster ? 'share_picture' : d.film ? 'share_outro' : 'share'); share.className = poster || d.film ? 'btn ghost' : 'btn primary';
+    const words = caption(d), share = $('#assetShare');
+    $('#assetCapText').textContent = words; $('#assetCapText').scrollTop = 0;
+    share.textContent = t(words ? 'share_picture' : d.film ? 'share_outro' : 'share'); share.className = words || d.film ? 'btn ghost' : 'btn primary';
     const box = $('#assetFields'); box.innerHTML = '';
     (d.fields || []).forEach(([k, label, , max]) => {
       const l = el('label'), i = el('input');
@@ -984,24 +1062,14 @@ ___________________
     PS.saveBlob(f, f.name); PS.hit('reel');
   }
   $('#assetSave').onclick = async () => { if (live()) return takeOutro(false); if (!ready()) return; const name = file('jpg'); PS.saveBlob(await still(), name); hit(); };
-  async function copyCaption() {
-    const s = caption(M.design);
-    try { await navigator.clipboard.writeText(s); return true; } catch (_) { /* older browsers */ }
-    const a = el('textarea'); a.value = s; a.style.cssText = 'position:fixed;top:0;opacity:0'; a.readOnly = true;
-    $('#assetModal').append(a); a.select(); a.setSelectionRange(0, s.length);
-    const ok = document.execCommand('copy'); a.remove(); return ok;
-  }
-  $('#assetCopy').onclick = async () => PS.toast(t(await copyCaption() ? 'caption_copied' : 'caption_not_copied'));
-  $('#assetShareCap').onclick = async () => {               // WhatsApp takes the text with the picture; Instagram drops it, so it is copied too
+  $('#assetCopy').onclick = async () => PS.toast(t(await Caption.copy(caption(M.design), $('#assetModal')) ? 'caption_copied' : 'caption_not_copied'));
+  $('#assetShareCap').onclick = async () => {
     if (!ready()) return;
-    const d = M.design, name = file('jpg'), copied = copyCaption();
-    const f = new File([await still()], name, { type: 'image/jpeg' }), data = { files: [f], text: caption(d) }, ok = await copied;
-    if (navigator.canShare && navigator.canShare(data)) {
-      if (ok) PS.toast(t('caption_paste'), 5000);
-      try { await navigator.share(data); hit(); } catch (_) { /* closed the share sheet */ }
-      return;
-    }
-    PS.saveBlob(f, name); hit(); PS.toast(t(ok ? 'picture_saved_caption' : 'caption_not_copied'), 5000);
+    const name = file('jpg'), pic = still().then((b) => new File([b], name, { type: 'image/jpeg' }));
+    const { how, ok, file: f } = await Caption.share(pic, caption(M.design), $('#assetModal'), () => PS.toast(t('caption_paste'), 5000));
+    if (how === 'closed') return;
+    if (how === 'none') { PS.saveBlob(f, name); PS.toast(t(ok ? 'picture_saved_caption' : 'caption_not_copied'), 5000); }
+    hit();
   };
   $('#assetShare').onclick = async () => {
     if (live()) return takeOutro(true);
@@ -1104,7 +1172,7 @@ ___________________
     if (M.design) refresh();
   };
 
-  for (const id of ['#assetFile', '#assetFileAll']) $(id).onchange = (e) => { pick(e.target.files[0]); e.target.value = ''; };
+  for (const id of ['#assetFile', '#assetFileAll', '#assetFileDp']) $(id).onchange = (e) => { pick(e.target.files[0]); e.target.value = ''; };
   document.querySelectorAll('[data-asset-close]').forEach((b) => (b.onclick = closeMaker));
   $('#assetModal').addEventListener('pointerdown', (e) => { if (e.target.id === 'assetModal' && !M.busy) closeMaker(); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && M.design && !M.busy) closeMaker(); });

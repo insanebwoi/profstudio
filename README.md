@@ -13,6 +13,10 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 
 `/sticker.html` (`sticker.js`) makes square stickers with a face and a name: five designs, as a picture or a 6 second video.
 
+`caption.js` has the words shared with a DP, wallpaper or poster; their short links (`/#dp-ring`, `/#wallpaper-dates`) open that design. `welcome.js` is the window that greets visitors on the home page, once per visit.
+
+`/course.html` (`course.js`) says "I'm going to Profcon" the way a course would: a prescription, a blueprint, a court order and six more, with your name on it, as a post or a story. `#law-from-medicine` is the challenge link (no name in it). After changing a card run `node scripts/render-courses.mjs`: it makes the home page pictures and `img/course-share.jpg`.
+
 Every page shares the look of the home page. The studio's version is the last block of `app.css`: visitors get the home header, a yellow band with a quilt picture (`img/home/quilt-*.svg`) and the green footer (install and team login are there); the team gets a solid bar with its tabs.
 
 The Stories section on the home page has five Instagram stories (`web/img/stories`, a full size .jpg and a small .webp each); "Put yourself in Profcon" takes the visitor's photo. Six more are animated, drawn live by `web/story.js`; the .mp4 files are the same 15 seconds, fetched only to save or share.

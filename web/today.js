@@ -136,8 +136,8 @@
   $('#todaySave').onclick = async () => { if (pic) keep(await file()); };
   $('#todayShare').onclick = async () => {
     if (!pic) return;
-    const f = await file();
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (_) { /* closed the share sheet */ } } else keep(f);
+    const { how, ok, file: f } = await Caption.share(file(), Caption.dp('today'), undefined, () => say('Caption copied. If it is missing, paste it.'));
+    if (how === 'none') { keep(f); if (ok) say('Saved. The caption is copied.'); }
   };
 
   // ------------------------------------------------ invite a friend: WhatsApp opens with the message written, they pick who gets it

@@ -105,10 +105,14 @@
   const keep = (b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-profcon-dp.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('Saved. Now set it as your DP.'); };
   $('#save').onclick = async () => keep(await jpg());
   $('#share').onclick = async () => {
-    const b = await jpg(), f = new File([b], 'my-profcon-dp.jpg', { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (_) { /* closed the share sheet */ } } else keep(b);
+    const { how, ok, file: f } = await Caption.share(jpg().then((b) => new File([b], 'my-profcon-dp.jpg', { type: 'image/jpeg' })), Caption.dp('dp-ring'), undefined, () => say('Caption copied. If it is missing, paste it.'));
+    if (how === 'none') { keep(f); if (ok) say('Saved. The caption is copied.'); }
   };
   drawDP(); if (document.fonts) document.fonts.load('700 60px "All Round Gothic"', 'Days 0123').then(drawDP, () => {}); logo.decode().then(drawDP, () => {});
+
+  // ------------------------------------------------ a card for every course
+  $('#courseList').innerHTML = [['medicine', 'Medicine'], ['engineering', 'Engineering'], ['it', 'Computer science'], ['law', 'Law'], ['pharmacy', 'Pharmacy'], ['nursing', 'Nursing'], ['commerce', 'Commerce and CA'], ['teaching', 'Teaching'], ['exam', 'Any other course']]
+    .map(([id, name]) => `<li><a href="course.html#${id}"><img src="img/home/course-${id}.webp" alt="" width="432" height="540" loading="lazy">${name}</a></li>`).join('');
 
   // ------------------------------------------------ reel frames
   $('#strip').innerHTML = [['ignite', 'Ignite'], ['theme', 'Theme'], ['ring', 'Ring'], ['wave', 'Wave'], ['speaker', 'Speaker'], ['motto', 'Right path'], ['glass', 'Glass'], ['arch', 'Arch'], ['session', 'Session']]

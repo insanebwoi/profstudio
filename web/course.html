@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How does your course say it? · ProfStudio</title>
+<meta name="description" content="A prescription, a blueprint, a court order. Get “I’m going to Profcon” the way your course says it, with your name on it.">
+<meta property="og:title" content="How does your course say “I’m going to Profcon”?">
+<meta property="og:description" content="Put your name on yours, then challenge a friend from another course.">
+<meta property="og:image" content="https://msmprofstudio.vercel.app/img/course-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFDD00">
+<link rel="icon" href="img/mark.svg">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/ARG-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
+<style>
+.maker { padding: 104px 0 72px; background: var(--yellow); min-height: 100svh; }
+.maker-in { width: min(100% - 2 * var(--pad), 1240px); margin-inline: auto; display: grid; grid-template-columns: min(44vw, calc((100svh - 148px) * .8), 620px) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.maker h1 { font: 700 clamp(38px, 4.6vw, 70px)/1.02 var(--display); letter-spacing: -.02em; color: var(--b500); text-wrap: balance; } .maker h1 span { font-weight: 400; }
+#stage { position: sticky; top: 104px; aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden; background: var(--b500); box-shadow: 0 0 0 6px #fff, 0 16px 40px rgb(0 55 27 / .22); } #stage.tall { aspect-ratio: 9 / 16; width: min(100%, calc((100svh - 148px) * .5625)); margin-inline: auto; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+.panel { display: grid; gap: 22px; } .r { display: flex; flex-wrap: wrap; gap: 10px; } .r .btn { flex: 1 1 auto; }
+#dare { padding: 14px 22px; border-radius: 22px; background: var(--deep); color: var(--yellow); font: 700 19px/1.35 var(--display); } #dare[hidden] { display: none; }
+#courses { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 10px; align-items: start; }
+#courses button { border: 0; background: none; padding: 0; cursor: pointer; font: 600 15px/1.2 var(--body); color: var(--deep); min-width: 0; } #courses canvas { display: block; width: 100%; height: auto; border-radius: 14px; margin-bottom: 7px; box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(0 104 56 / .35); }
+#courses [aria-pressed=true] canvas { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--b500); } #courses button:focus-visible { outline: 3px solid var(--b500); outline-offset: 6px; border-radius: 14px; }
+.panel label { display: grid; gap: 6px; font-weight: 600; font-size: 16px; color: var(--deep); } .panel input, .panel select { width: 100%; height: 54px; border: 2px solid transparent; border-radius: 9999px; background: #fff; padding: 0 22px; font: 400 18px var(--body); color: var(--ink); } .panel input:focus, .panel select:focus { outline: 0; border-color: var(--b500); }
+.panel select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23006838' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 20px center / 13px; }
+.size { display: flex; padding: 4px; border-radius: 9999px; background: rgb(255 255 255 / .55); width: max-content; } .size button { border: 0; background: none; min-height: 44px; padding: 0 22px; border-radius: 9999px; font: 700 16px/1 var(--display); color: var(--deep); cursor: pointer; } .size [aria-pressed=true] { background: var(--b500); color: #fff; } .size button:focus-visible { outline: 3px solid var(--b500); outline-offset: 2px; }
+.dare { background: var(--b200); border-radius: 28px; padding: 22px; display: grid; gap: 14px; } .dare h2 { font-size: 26px; } .dare .btn { width: 100%; }
+.note { font-size: 16px; color: var(--deep); }
+@media (max-width: 860px) {
+  .maker { padding: 74px 0 28px; } .maker-in { display: flex; flex-direction: column; align-items: stretch; gap: 18px; width: min(100% - 32px, 560px); } .panel { display: contents; } .maker h1 { font-size: clamp(32px, 9vw, 52px); order: -3; } #dare { order: -4; } #courses { order: -2; } .named { order: -1; }
+  #stage { position: relative; top: 0; border-radius: 24px; } #stage.tall { width: 78%; }
+  #courses { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 8px 16px; } #courses button { flex: 0 0 88px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./" aria-label="Home"><img src="img/home/lockup.svg" alt="30th MSM Profcon" width="164" height="50"></a>
+  <nav class="glass menu" aria-label="Main">
+    <a href="studio.html#/assets">Profile pictures</a><a href="studio.html#/assets/reels">Reel frames</a><a href="./#stories">Stories</a><a href="sticker.html">Stickers</a><a href="studio.html#/findme">Find my photos</a><a href="studio.html#/highlights">Highlights</a><a href="studio.html#/programme">Programme</a>
+  </nav>
+  <a class="btn small" href="https://profcon.msmkerala.in/register">Get my pass</a>
+</header>
+<main class="maker">
+  <div class="maker-in">
+    <div id="stage"><canvas id="cv" width="1080" height="1350" role="img" aria-label="Preview of your card"></canvas></div>
+    <div class="panel">
+      <p id="dare" role="status" hidden></p>
+      <h1><span>How does your</span> course say it?</h1>
+      <div id="courses" role="group" aria-label="Your course"></div>
+      <label class="named">Your name<input type="text" id="name" maxlength="24" autocomplete="name" placeholder="Put your name on it"></label>
+      <div class="size" role="group" aria-label="Size"><button type="button" data-size="post" aria-pressed="true">Post</button><button type="button" data-size="story" aria-pressed="false">Story</button></div>
+      <div class="r"><button type="button" class="btn" id="share">Share</button><button type="button" class="btn line" id="save">Save</button></div>
+      <section class="dare" aria-labelledby="dare-h">
+        <h2 id="dare-h">Challenge a friend</h2>
+        <label>What do they study?<select id="friend"></select></label>
+        <a class="btn wa" id="challenge" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.600-6.100c-.3-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.400-2.900c-.2-.3 0-.4.1-.6l.4-.5.2-.4v-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300 2.900 2.900 0 0 0-.9 2.200c0 1.300.9 2.500 1.100 2.700.1.200 1.900 2.900 4.500 4 .6.300 1.100.4 1.500.5.600.2 1.200.2 1.600.1.500-.1 1.500-.600 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.2-.3-.3-.6-.4Z"/></svg>Send the challenge</a>
+      </section>
+      <p class="note">Your name stays on your phone. It is not in the link you send.</p>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <img class="foot-logo" src="img/home/lockup-yellow.svg" alt="30th MSM Profcon" width="260" height="80">
+    <p>This is the fun side of Profcon, by the media team. Passes and official news are on <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a>.</p>
+    <nav aria-label="Footer"><a href="https://www.instagram.com/profcon.msm/">Instagram</a><a href="studio.html">Photo studio</a></nav>
+  </div>
+</footer>
+<p class="say" role="status"></p>
+<script src="nav.js"></script>
+<script src="course.js"></script>
+</body>
+</html>

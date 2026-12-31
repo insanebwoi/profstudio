@@ -188,20 +188,25 @@
       <p data-i18n="assets_hint">Pick a design, add your photo or video, and save it.</p>
       <label class="btn primary"><input type="file" accept="image/*,video/*" id="assetFileAll" class="vh"><span data-i18n="assets_try">Try my photo on all</span></label>
     </div><img class="quilt" src="img/home/quilt-assets.svg" alt="" width="412" height="204"></div></div>
-    <nav class="parts" id="assetParts" aria-label="Asset library sections"><div class="glass"><button type="button" data-part="posters" data-i18n="part_posters">Posters</button><button type="button" data-part="dps" data-i18n="part_dps">Ready DPs</button><button type="button" data-part="photo" data-i18n="part_photo">Photo DPs</button><button type="button" data-part="reels" data-i18n="part_reels">Reel frames</button><button type="button" data-part="outros" data-i18n="part_outros">Moving frames</button><button type="button" data-part="wallpapers" data-i18n="part_wallpapers">Wallpapers</button></div></nav>
+    <nav class="parts" id="assetParts" aria-label="Asset library sections"><div class="glass"><button type="button" data-part="dps" data-i18n="part_dps">Profile pictures</button><button type="button" data-part="wallpapers" data-i18n="part_wallpapers">Wallpapers</button><button type="button" data-part="posters" data-i18n="part_posters">Posters</button><button type="button" data-part="reels" data-i18n="part_reels">Reel frames</button><button type="button" data-part="outros" data-i18n="part_outros">Moving frames</button></div></nav>
+    <div class="sec"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_dps">Profile pictures</h2>
+      <p class="hint" data-i18n="assets_dps_hint">Put your own photo in, or take a ready-made one. Both work as your WhatsApp and Instagram DP.</p>
+      <h3 class="asset-sub" data-i18n="assets_dp">With your photo</h3>
+      <div class="asset-grid dps mine" id="dpGrid"><label class="asset dp add"><input type="file" accept="image/*" id="assetFileDp" class="vh"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b id="assetFileDpText" data-i18n="add_photo">Add my photo</b></label></div>
+      <h3 class="asset-sub" data-i18n="assets_ready">Ready-made</h3>
+      <p class="hint" data-i18n="assets_ready_hint">No photo needed. Tap one to share or save it.</p>
+      <div class="asset-grid dps" id="readyGrid"></div>
+    </div></div>
+    <div class="sec tint"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_walls">Phone wallpapers</h2>
+      <p class="hint" data-i18n="assets_walls_hint">Tap one and save it, then set it as your lock screen. For the light one, choose a dark clock.</p>
+      <div class="asset-grid posters" id="wallGrid"></div>
+    </div></div>
     <div class="sec"><div class="in">
       <h2 class="asset-h" data-i18n="assets_posters">Posters</h2>
       <p class="hint" data-i18n="assets_posters_hint">Ready to post on Instagram and WhatsApp. Tap one to share or save it.</p>
       <div class="asset-grid posters" id="posterGrid"></div>
-    </div></div>
-    <div class="sec tint"><div class="in">
-      <h2 class="asset-h" data-i18n="assets_ready">Ready-made DPs</h2>
-      <p class="hint" data-i18n="assets_ready_hint">No photo needed. Tap one, save it and set it as your WhatsApp DP.</p>
-      <div class="asset-grid dps" id="readyGrid"></div>
-    </div></div>
-    <div class="sec"><div class="in">
-      <h2 class="asset-h" data-i18n="assets_dp">DPs with your photo</h2>
-      <div class="asset-grid dps" id="dpGrid"></div>
     </div></div>
     <div class="sec green"><div class="in">
       <h2 class="asset-h" data-i18n="assets_reels">Reel frames</h2>
@@ -211,11 +216,6 @@
       <h2 class="asset-h" data-i18n="assets_outros">Moving reel frames</h2>
       <p class="hint" data-i18n="assets_outros_hint">Add your video. The frame keeps moving around it, and when the video ends it opens into a 3 second outro.</p>
       <div class="asset-grid reels" id="outroGrid"></div>
-    </div></div>
-    <div class="sec tint"><div class="in">
-      <h2 class="asset-h" data-i18n="assets_walls">Phone wallpapers</h2>
-      <p class="hint" data-i18n="assets_walls_hint">Tap one and save it, then set it as your lock screen. For the light one, choose a dark clock.</p>
-      <div class="asset-grid posters" id="wallGrid"></div>
     </div></div>
   </section>
 
@@ -520,6 +520,7 @@
 <script src="scan.js"></script>
 <script src="live.js"></script>
 <script src="outro.js"></script>
+<script src="caption.js"></script>
 <script src="assets.js"></script>
 <script src="nav.js"></script>
 <script src="app.js"></script>
