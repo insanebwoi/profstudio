@@ -8,7 +8,7 @@
     <h2 id="hello-h" tabindex="-1" autofocus><span>Wear</span> Profcon.</h2>
     <p>Change your DP and your lock screen now.</p>
     <div class="hello-two">
-      <a class="hello-dp" href="studio.html#/assets/dps"><span class="pics"><img src="img/home/dp-light.webp" alt="" width="360" height="360"><img src="img/home/dp-path.webp" alt="" width="360" height="360"><canvas width="360" height="360" aria-hidden="true"></canvas></span><b>Make my DP</b><small>With your photo, or ready-made</small></a>
+      <a class="hello-dp" href="studio.html#/assets/dps"><span class="pics"><img src="img/dps/algorithm-small.jpg" alt="" width="440" height="440"><img src="img/dps/paper-valley-small.jpg" alt="" width="440" height="440"><canvas width="360" height="360" aria-hidden="true"></canvas></span><b>Make my DP</b><small>With your photo, or ready-made</small></a>
       <a class="hello-wall" href="studio.html#/assets/wallpapers"><span class="pics"><img src="img/wallpapers/sunrise-light-small.jpg" alt="" width="360" height="780"><img src="img/wallpapers/sunrise-small.jpg" alt="" width="360" height="780"></span><b>Get a wallpaper</b><small>Six for your lock screen</small></a>
     </div>
     <p class="hello-more"><a href="studio.html#/assets/posters">Posters</a><a href="studio.html#/assets/reels">Reel frames</a><a href="sticker.html">Stickers</a></p>`;

@@ -1,4 +1,4 @@
-/* Asset library: 11 posters, 10 ready-made DPs (no photo), 5 profile pictures and 10 reel frames in the 30th Profcon poster style.
+/* Asset library: 11 posters, 12 ready-made DPs (no photo), 5 profile pictures and 10 reel frames in the 30th Profcon poster style.
    The rules come from the Profcon design system: two fields (green and yellow) that meet in a
    diagonal, straight or wave fold, the theme sticker tilted on the fold, the three day boxes,
    one faint texture made of the logo's shapes, and always the real logo file.
@@ -438,7 +438,7 @@
   // Ready-made DPs have no window: one bold idea each, so they still read at chat-list size.
   /** Logo, dates and place in one row, near the bottom of a round picture. */
   function sign(c, y, field) { lockup(c, field === 'yellow' ? 'color' : 'yellow', 227, y + 8, 372); dates(c, 635, y, 62, field, true); }
-  const READY = [
+  const DRAWN = [
     // five for any day: the dates and the place, but no countdown
     { id: 'ready-countmein', name: 'Count me in',
       draw(c) {
@@ -778,15 +778,18 @@
   };
   const CAPTION = { poster: (d) => Caption.poster(OPENING[d.id]), dp: (d) => Caption.dp(d.id), wall: (d) => Caption.wall(d.id) };
   const caption = (d) => (CAPTION[d.kind] ? CAPTION[d.kind](d) : '');
-  READY.forEach((x) => Object.assign(x, { kind: 'dp', ready: true, W: 1080, H: 1080 }));
+  DRAWN.forEach((x) => Object.assign(x, { kind: 'dp', ready: true, W: 1080, H: 1080 }));
   DP.forEach((x) => Object.assign(x, { kind: 'dp', W: 1080, H: 1080 }));
   REEL.forEach((x) => Object.assign(x, { kind: 'reel', W: 1080, H: 1920 }));
   // 3 second endings that loop (outro.js)
   const OUTRO = window.ProfconOutros({ A, EVENT, SANS, rect, circle, fill, text, lockup, wordmark, dates, datesW, address, shape, mix, U, FB });
-  // phone wallpapers: finished pictures, loaded when one is opened
+  // finished pictures, loaded when one is opened: two painted DPs and the phone wallpapers
+  const PAINTED = [['algorithm', 'Beyond the algorithm'], ['paper-valley', 'Paper valley']]
+    .map(([id, name]) => { const d = { id: `ready-${id}`, name, kind: 'dp', ready: true, W: 1080, H: 1080, src: `img/dps/${id}.jpg`, small: `img/dps/${id}-small.jpg`, draw: (c) => c.drawImage(d.pic, 0, 0, d.W, d.H) }; return d; });
   const WALL = [['sunrise', 'Mankada sunrise'], ['sunrise-light', 'Mankada sunrise, light'], ['open-door', 'The open door'], ['algorithm', 'Beyond the algorithm'], ['one-lit', 'One lit'], ['dates', '08 09 10']]
     .map(([id, name]) => { const d = { id: `wallpaper-${id}`, name, kind: 'wall', ready: true, W: 1440, H: 3120, src: `img/wallpapers/${id}.jpg`, small: `img/wallpapers/${id}-small.jpg`, draw: (c) => c.drawImage(d.pic, 0, 0, d.W, d.H) }; return d; });
-  const ALL = [...POSTER, ...READY, ...DP, ...REEL], EVERY = [...ALL, ...OUTRO, ...WALL];
+  const READY = [...PAINTED, ...DRAWN];
+  const ALL = [...POSTER, ...DRAWN, ...DP, ...REEL], EVERY = [...ALL, ...PAINTED, ...OUTRO, ...WALL];
 
   // ------------------------------------------------------------ overlay + photo or video
   // the example words show only while every box is empty, so they never end up in a saved file
@@ -849,7 +852,7 @@
   function buildGrid(box, list) {
     list.forEach((d) => {
       const b = el('button', `asset ${d.kind}`); b.type = 'button';
-      const c = d.small ? Object.assign(new Image(360, 780), { loading: 'lazy', alt: '', src: d.small }) : canvas(440, 440 * d.H / d.W);
+      const c = d.small ? Object.assign(new Image(360, 360 * d.H / d.W), { loading: 'lazy', alt: '', src: d.small }) : canvas(440, 440 * d.H / d.W);
       if (!d.small) c.setAttribute('aria-hidden', 'true');
       const name = el('b'); name.textContent = d.name;
       b.append(c, name);
@@ -893,7 +896,7 @@
     if (!built) { built = true; buildGrid($('#posterGrid'), POSTER); buildGrid($('#readyGrid'), READY); buildGrid($('#dpGrid'), DP); buildGrid($('#reelGrid'), REEL); buildGrid($('#outroGrid'), OUTRO); buildGrid($('#wallGrid'), WALL); }
     paintGrid().catch(() => PS.toast(t('assets_offline')));
     playOutros();
-    if (want === 'photo') want = 'dps';                    // an older link
+    if (want === 'photo' || (/^ready-/.test(want) && !READY.some((x) => x.id === want))) want = 'dps';      // older links, and DPs that were taken out
     if (PARTS[want]) toPart(want, 'instant'); else window.scrollTo(0, 0);
     await handed();
     const d = EVERY.find((x) => x.id === want);
