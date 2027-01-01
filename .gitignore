@@ -9,3 +9,5 @@ build/
 .vercel/
 public/
 screenshots/
+fonts-team/
+web/kit/*.zip

@@ -184,7 +184,13 @@
   const left = Math.ceil((start - now) / 864e5), dl = $('#daysLeft');
   dl.textContent = left > 1 ? `${left} days to go` : left === 1 ? 'Starts tomorrow' : now < end ? 'Happening now' : '';
   dl.hidden = !dl.textContent;
-  document.querySelectorAll('#stops li').forEach((li) => { if (now > new Date(`${li.dataset.day}T18:30:00+05:30`)) li.classList.add('done'); });
+  // every stop is a point on the road; the ones behind us are small and faded, and most of them wait behind "Show more"
+  const stops = $('#stops'); stops.innerHTML = Events.rows('en', true);
+  stops.addEventListener('click', (e) => {
+    const b = e.target.closest('.is-more button'); if (!b) return;
+    stops.innerHTML = Events.rows('en', true, b.getAttribute('aria-expanded') !== 'true');
+    layRoad(); go(); stops.querySelector('.is-more button').focus({ preventScroll: true });
+  });
 
   // ------------------------------------------------ the road: from the ring, past every campus, to Mankada
   const road = $('#road'), jr = $('#journey');

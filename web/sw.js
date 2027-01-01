@@ -1,7 +1,7 @@
 /* ProfStudio offline support: the app opens instantly and the face scanner's models
    (16 MB) are downloaded once. The API and the photos themselves are never cached here. */
-const V = 'ps-v27';
-const SHELL = ['./', 'index.html', 'home.css', 'story.js', 'home.js', 'today.js', 'caption.js', 'welcome.js', 'nav.js', 'sticker.html', 'sticker.js', 'course.html', 'course.js', 'img/home/lockup.svg', 'img/home/lockup-yellow.svg', 'img/home/quilt-find.svg', 'img/home/quilt-highlights.svg', 'img/home/quilt-assets.svg', 'studio.html', 'app.css', 'app.js', 'scan.js', 'zip.js', 'i18n.js', 'media.js', 'outro.js', 'assets.js',
+const V = 'ps-v28';
+const SHELL = ['./', 'index.html', 'home.css', 'story.js', 'events.js', 'home.js', 'today.js', 'caption.js', 'welcome.js', 'nav.js', 'sticker.html', 'sticker.js', 'course.html', 'course.js', 'design.html', 'design.css', 'design.js', 'img/home/lockup.svg', 'img/home/lockup-yellow.svg', 'img/home/quilt-find.svg', 'img/home/quilt-highlights.svg', 'img/home/quilt-assets.svg', 'studio.html', 'app.css', 'app.js', 'scan.js', 'zip.js', 'i18n.js', 'media.js', 'outro.js', 'assets.js',
   'img/profcon-30.png', 'img/profcon-30-white.png', 'img/qr-register.svg', 'img/renai-msm-white.svg', 'img/dp-switch.webp',
   'img/mark.svg', 'img/mark-mono.svg', 'manifest.webmanifest'];
 
@@ -18,6 +18,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
   if (same && url.pathname.startsWith('/api/')) return;
+  if (same && url.pathname.startsWith('/kit/')) return;    // the designers' files: big, and only for downloading
   if (url.pathname.endsWith('.mp4')) return;              // iPhones ask for video in ranges: leave that to the browser
   // big files that never change: cache first
   if ((same && /\/(models|fonts)\//.test(url.pathname)) || url.hostname === 'cdn.jsdelivr.net') {

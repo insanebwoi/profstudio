@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ProfStudio · Find your photos</title>
-<meta name="description" content="Take a selfie and find every event photo you are in.">
+<title>Find your Profcon photos with a selfie · ProfStudio</title>
+<meta name="description" content="Take a selfie and find every Profcon photo you are in. Also the event highlights, the programme, profile pictures, posters and reel frames.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://msmprofstudio.vercel.app/studio.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ProfStudio">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://msmprofstudio.vercel.app/studio.html">
+<meta property="og:title" content="Find your Profcon photos">
+<meta property="og:description" content="Take a selfie and find every photo you are in.">
+<meta property="og:image" content="https://msmprofstudio.vercel.app/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Put yourself in Profcon">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFDD00">
 <link rel="icon" href="img/mark.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,6 +26,7 @@
 <meta name="apple-mobile-web-app-title" content="ProfStudio">
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="preload" href="fonts/ARG-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://msmprofstudio.vercel.app/#site","name":"ProfStudio","alternateName":["Profcon Studio","MSM ProfStudio"],"url":"https://msmprofstudio.vercel.app/","inLanguage":["en","ml"],"publisher":{"@id":"https://msmprofstudio.vercel.app/#org"},"about":{"@id":"https://msmprofstudio.vercel.app/profcon-2027.html#event"}},{"@type":"Organization","@id":"https://msmprofstudio.vercel.app/#org","name":"ProfStudio","url":"https://msmprofstudio.vercel.app/","logo":"https://msmprofstudio.vercel.app/img/icon-512.png","sameAs":["https://www.instagram.com/profcon.msm/"]},{"@type":"WebApplication","name":"Profcon photo finder","url":"https://msmprofstudio.vercel.app/studio.html","description":"Take a selfie and find every Profcon photo you are in. Also the event highlights, the programme, profile pictures, posters and reel frames.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","isAccessibleForFree":true,"image":"https://msmprofstudio.vercel.app/img/share.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://msmprofstudio.vercel.app/#org"},"isPartOf":{"@id":"https://msmprofstudio.vercel.app/#site"}}]}</script>
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="public">
@@ -217,6 +231,11 @@
       <p class="hint" data-i18n="assets_outros_hint">Add your video. The frame keeps moving around it, and when the video ends it opens into a 3 second outro.</p>
       <div class="asset-grid reels" id="outroGrid"></div>
     </div></div>
+    <div class="sec green"><div class="in">
+      <h2 class="asset-h" data-i18n="assets_kit">Designing your own?</h2>
+      <p class="hint" data-i18n="assets_kit_hint">Get the logos, colours, patterns, blank posters and see-through frames.</p>
+      <a class="btn" href="design.html" data-i18n="assets_kit_btn">Open the design kit</a>
+    </div></div>
   </section>
 
   <!-- PROGRAMME (public) -->
@@ -229,6 +248,7 @@
       <div class="prog-main">
         <div class="now-card" id="nowCard" hidden></div>
         <div id="progList"></div>
+        <div id="wayList"></div>
       </div>
       <aside class="prog-side">
         <div class="panel about" id="aboutCard" hidden></div>
@@ -344,7 +364,7 @@
   <div class="foot-in">
     <img class="foot-logo" src="img/home/lockup-yellow.svg" alt="30th MSM Profcon" width="260" height="80">
     <p data-i18n-html="foot_note">This is the fun side of Profcon, by the media team. Passes and official news are on <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a>.</p>
-    <nav aria-label="Footer"><a href="https://www.instagram.com/profcon.msm/">Instagram</a><button id="installBtn" hidden data-i18n="install">Install app</button><button class="public-only" id="loginBtn" data-i18n="login">Team login</button></nav>
+    <nav aria-label="Footer"><a href="https://www.instagram.com/profcon.msm/">Instagram</a><a href="design.html" data-i18n="menu_kit">Design kit</a><button id="installBtn" hidden data-i18n="install">Install app</button><button class="public-only" id="loginBtn" data-i18n="login">Team login</button></nav>
   </div>
 </footer>
 
@@ -523,6 +543,7 @@
 <script src="caption.js"></script>
 <script src="assets.js"></script>
 <script src="nav.js"></script>
+<script src="events.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
   const D = {
     en: {
       lang_switch: 'മലയാളം',
-      menu_dp: 'Profile pictures', menu_reels: 'Reel frames', menu_stories: 'Stories', menu_stickers: 'Stickers', menu_find: 'Find my photos', menu_pass: 'Get my pass',
+      menu_dp: 'Profile pictures', menu_reels: 'Reel frames', menu_kit: 'Design kit', assets_kit: 'Designing your own?', assets_kit_hint: 'Get the logos, colours, patterns, blank posters and see-through frames.', assets_kit_btn: 'Open the design kit', menu_stories: 'Stories', menu_stickers: 'Stickers', menu_find: 'Find my photos', menu_pass: 'Get my pass',
       find_h: '<span>Find your</span> photos', highlights_h: '<span>The</span> highlights', assets_h: '<span>Asset</span> library', programme_h: '<span>The</span> programme',
       programme_when: '8–10 January 2027. Mankada, Malappuram.',
       foot_note: 'This is the fun side of Profcon, by the media team. Passes and official news are on <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a>.',
@@ -95,7 +95,7 @@
     },
     ml: {
       lang_switch: 'English',
-      menu_dp: 'പ്രൊഫൈൽ ചിത്രം', menu_reels: 'റീൽ ഫ്രെയിം', menu_stories: 'സ്റ്റോറി', menu_stickers: 'സ്റ്റിക്കർ', menu_find: 'എന്റെ ഫോട്ടോകൾ', menu_pass: 'പാസ് എടുക്കൂ',
+      menu_dp: 'പ്രൊഫൈൽ ചിത്രം', menu_reels: 'റീൽ ഫ്രെയിം', menu_kit: 'ഡിസൈൻ കിറ്റ്', assets_kit: 'സ്വന്തമായി ഡിസൈൻ ചെയ്യുകയാണോ?', assets_kit_hint: 'ലോഗോ, നിറങ്ങൾ, പാറ്റേൺ, ഒഴിഞ്ഞ പോസ്റ്റർ, ഫ്രെയിം എന്നിവ ഇവിടെ കിട്ടും.', assets_kit_btn: 'ഡിസൈൻ കിറ്റ് തുറക്കൂ', menu_stories: 'സ്റ്റോറി', menu_stickers: 'സ്റ്റിക്കർ', menu_find: 'എന്റെ ഫോട്ടോകൾ', menu_pass: 'പാസ് എടുക്കൂ',
       find_h: 'നിങ്ങളുടെ ഫോട്ടോകൾ കണ്ടെത്തൂ', highlights_h: 'ഹൈലൈറ്റ്സ്', assets_h: 'ഡിസൈൻ ലൈബ്രറി', programme_h: 'പരിപാടി',
       programme_when: '2027 ജനുവരി 8–10. മങ്കട, മലപ്പുറം.',
       foot_note: 'പാസുകളും ഔദ്യോഗിക വിവരങ്ങളും <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a> എന്ന സൈറ്റിലുണ്ട്.',

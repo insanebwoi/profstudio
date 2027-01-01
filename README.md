@@ -15,6 +15,8 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 
 `caption.js` has the words shared with a DP, wallpaper or poster; their short links (`/#dp-ring`, `/#wallpaper-dates`) open that design. `welcome.js` is the window that greets visitors on the home page, once per visit.
 
+`/design.html` (`design.css`, `design.js`) is the page for designers: logos, blank posters, dates and QR, colours, patterns, see-through frames and the words, one by one or as one ZIP. `node scripts/render-kit.mjs` makes all the files in `web/kit/` (run it again when a reel frame, the QR code or the logo changes). All Round Gothic and Dhikk are linked, not shared: their licences do not allow it. The PIN box opens `web/team-fonts.locked`, an encrypted ZIP of the fonts in `fonts-team/` (not in git): add font files there, run `node scripts/lock-fonts.mjs`, and the PIN is in `.env` as `FONT_PIN`.
+
 `/course.html` (`course.js`) says "I'm going to Profcon" the way a course would: a prescription, a blueprint, a court order and six more, with your name on it, as a post or a story. `#law-from-medicine` is the challenge link (no name in it). After changing a card run `node scripts/render-courses.mjs`: it makes the home page pictures and `img/course-share.jpg`.
 
 Every page shares the look of the home page. The studio's version is the last block of `app.css`: visitors get the home header, a yellow band with a quilt picture (`img/home/quilt-*.svg`) and the green footer (install and team login are there); the team gets a solid bar with its tabs.
@@ -136,3 +138,5 @@ Selfies never leave the phone. Nothing about a visitor is stored unless they cho
 ## Licence note
 
 The face models are InsightFace's `buffalo_l` and `buffalo_s` packs, released for **non-commercial research use**. That fits a non-profit student conference's own photo studio; if ProfStudio is ever sold or used commercially, swap in a commercially licensed model. CLIP (OpenAI, via Xenova's ONNX export) is MIT-licensed.
+
+`web/events.js` is the one list of dates (online meets, Pre Profcon stops). The home page road and the Programme page both read it: add a date there and it appears in both, then fades once it is over.

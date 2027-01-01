@@ -3,20 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ProfStudio · Put yourself in Profcon</title>
-<meta name="description" content="Make your Profcon DP, frame your reel, find your photos, make a sticker. The fun side of the 30th Profcon, 8 to 10 January 2027, Mankada.">
-<meta name="theme-color" content="#FFDD00">
+<title>Profcon 2027 DP maker, posters and photos · ProfStudio</title>
+<meta name="description" content="Make your 30th Profcon DP, frame your reel, save posters and stories, and find your photos. Profcon 2027 is on 8–10 January at Khayaal Palace, Mankada.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://msmprofstudio.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ProfStudio">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://msmprofstudio.vercel.app/">
 <meta property="og:title" content="Put yourself in Profcon">
 <meta property="og:description" content="Make your DP, frame your reel, find your photos.">
 <meta property="og:image" content="https://msmprofstudio.vercel.app/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Put yourself in Profcon: 30th Profcon, 8 to 10 January 2027, Mankada">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFDD00">
 <!-- the photo studio used to live here: old links (#/findme, #/s/…, #/live/…) go on working -->
 <script>if (/^#\//.test(location.hash)) location.replace('studio.html' + location.hash);
   else if (/^#(dp|ready|wallpaper|poster|reel|outro)-/.test(location.hash)) location.replace('studio.html#/assets/' + location.hash.slice(1));   // the short link in a caption</script>
 <link rel="icon" href="img/mark.svg">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/ARG-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://msmprofstudio.vercel.app/#site","name":"ProfStudio","alternateName":["Profcon Studio","MSM ProfStudio"],"url":"https://msmprofstudio.vercel.app/","inLanguage":["en","ml"],"publisher":{"@id":"https://msmprofstudio.vercel.app/#org"},"about":{"@id":"https://msmprofstudio.vercel.app/profcon-2027.html#event"}},{"@type":"Organization","@id":"https://msmprofstudio.vercel.app/#org","name":"ProfStudio","url":"https://msmprofstudio.vercel.app/","logo":"https://msmprofstudio.vercel.app/img/icon-512.png","sameAs":["https://www.instagram.com/profcon.msm/"]},{"@type":"WebApplication","name":"ProfStudio","url":"https://msmprofstudio.vercel.app/","description":"Make your 30th Profcon DP, frame your reel, save posters and stories, and find your photos. Profcon 2027 is on 8–10 January at Khayaal Palace, Mankada.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","isAccessibleForFree":true,"image":"https://msmprofstudio.vercel.app/img/share.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://msmprofstudio.vercel.app/#org"},"isPartOf":{"@id":"https://msmprofstudio.vercel.app/#site"}}]}</script>
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
@@ -43,7 +52,7 @@
         <a class="t g5" href="studio.html#/findme" data-i="find"><b>Photos</b></a>
         <a class="t g3" href="studio.html#/assets/reels" data-i="reel"><b>Reels</b></a>
         <i class="arc b" style="--r:90deg" aria-hidden="true"></i>
-        <a class="t g1" href="#path" data-i="road"><b>Campuses</b></a>
+        <a class="t g1" href="#path" data-i="road"><b>Timeline</b></a>
         <div class="dp" id="dp">
           <canvas id="dpc" width="1080" height="1080" role="img" aria-label="Preview of your Profcon profile picture"></canvas>
           <label class="add" id="add"><input type="file" accept="image/*" id="file"><span>Add my photo</span></label>
@@ -123,14 +132,9 @@
     <section class="path" id="path" aria-labelledby="path-h">
       <div class="path-head">
         <h2 id="path-h"><span>To the</span> right goal, <span>through the</span> right path.</h2>
-        <p>We’re stopping at four campuses on the way to Mankada. Is yours on the road? Come and find us at 4.30 pm.</p>
+        <p>Talks on campuses and on Google Meet, all the way to Mankada. Is your college on the road?</p>
       </div>
-      <ol class="stops" id="stops">
-        <li data-day="2026-12-30"><time datetime="2026-12-30T16:30+05:30"><b>30</b>Dec</time><div><h3>KMCT Medical College</h3><p>Mukkam<span class="wd"> · Wednesday</span> · Nasim Rahman</p></div></li>
-        <li data-day="2026-12-30"><time datetime="2026-12-30T16:30+05:30"><b>30</b>Dec</time><div><h3>College of Engineering</h3><p>Trivandrum<span class="wd"> · Wednesday</span> · Fahad bin Rasheed</p></div></li>
-        <li data-day="2026-12-31"><time datetime="2026-12-31T16:30+05:30"><b>31</b>Dec</time><div><h3>TKM College of Engineering</h3><p>Kollam<span class="wd"> · Thursday</span> · Fahad bin Rasheed</p></div></li>
-        <li data-day="2027-01-01"><time datetime="2027-01-01T16:30+05:30"><b>01</b>Jan</time><div><h3>Govt Medical College</h3><p>Kozhikode<span class="wd"> · Friday</span> · Aseem Thennala</p></div></li>
-      </ol>
+      <ol class="stops" id="stops"></ol>
       <div class="goal" id="goal">
         <p class="days big" aria-hidden="true"><b>08</b><b>09</b><b>10</b></p>
         <div>
@@ -168,12 +172,13 @@
   <div class="wrap">
     <img class="foot-logo" src="img/home/lockup-yellow.svg" alt="30th MSM Profcon" width="260" height="80">
     <p>This is the fun side of Profcon, by the media team. Passes and official news are on <a href="https://profcon.msmkerala.in/">profcon.msmkerala.in</a>.</p>
-    <nav aria-label="Footer"><a href="https://www.instagram.com/profcon.msm/">Instagram</a><a href="studio.html">Photo studio</a></nav>
+    <nav aria-label="Footer"><a href="profcon-2027.html">30th Profcon 2027</a><a href="profcon-dp.html">Profcon DP</a><a href="profcon-posters.html">Posters and wallpapers</a><a href="ml.html" lang="ml" hreflang="ml">മലയാളം</a><a href="https://www.instagram.com/profcon.msm/">Instagram</a><a href="studio.html">Photo studio</a><a href="design.html">Design kit</a></nav>
   </div>
 </footer>
 <script src="caption.js"></script>
 <script src="nav.js"></script>
 <script src="story.js"></script>
+<script src="events.js"></script>
 <script src="home.js"></script>
 <script src="today.js"></script>
 <script src="welcome.js"></script>

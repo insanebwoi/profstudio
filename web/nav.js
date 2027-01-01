@@ -1,5 +1,5 @@
 /* The bar at the bottom of the screen on phones, the same on the home page and in the studio.
-   Four tabs on frosted glass; the round button above them opens "Create": everything you can make. */
+   Four tabs on frosted glass; the Profcon logo in the middle opens "Create": everything you can make. */
 (() => {
   const studio = !!document.getElementById('view-findme'), home = !!document.getElementById('board');     // else: the sticker or course page
   const to = (h) => (studio ? '' : 'studio.html') + h;
@@ -30,7 +30,7 @@
   css.textContent = `
 .pnav,.pmake,.pfab{display:none}
 @media (max-width:860px){
-.pnav{position:fixed;z-index:45;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));translate:-50% 0;width:min(100% - 32px,420px);height:62px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 4px;border-radius:9999px;font:600 11px/1 "Cooper Hewitt","CH",system-ui,sans-serif;color:#00371b;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 10px 30px rgb(0 25 12/.16),0 1px 4px rgb(0 25 12/.08);transition:scale .4s cubic-bezier(.2,1.7,.4,1)}
+.pnav{position:fixed;z-index:45;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));translate:-50% 0;width:min(100% - 20px,440px);height:62px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 4px;border-radius:9999px;font:600 11px/1 "Cooper Hewitt","CH",system-ui,sans-serif;color:#00371b;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 10px 30px rgb(0 25 12/.16),0 1px 4px rgb(0 25 12/.08);transition:scale .4s cubic-bezier(.2,1.7,.4,1)}
 .pnav .glass-bg{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgb(250 252 250/.78),rgb(255 255 255/.7));box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),0 0 0 .5px rgb(0 25 12/.1);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%)}
 .pnav .pill{position:absolute;z-index:-1;left:0;top:4px;height:54px;width:0;border-radius:9999px;pointer-events:none;will-change:transform;--l:0}
 .pnav .pill::before,.pnav .pill::after{content:"";position:absolute;inset:0;border-radius:inherit}
@@ -40,11 +40,13 @@
 .pnav a{display:grid;justify-items:center;align-content:center;gap:6px;height:54px;color:inherit;text-decoration:none;border-radius:9999px;-webkit-tap-highlight-color:transparent;min-width:0;white-space:nowrap}
 .pnav svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pnav a svg,.pnav a span{transition:transform .35s cubic-bezier(.2,1.6,.4,1)}.pnav a.lit svg{stroke-width:2.2;fill:currentColor;fill-opacity:.14}.pnav a.hot svg{transform:scale(1.16)}.pnav a.hot span{transform:scale(1.05)}
-.pfab{position:fixed;z-index:45;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));translate:-50% 0;width:58px;height:58px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#006838;color:#ffdd00;box-shadow:0 0 0 1px rgb(255 255 255/.4),inset 0 1.5px 1px rgb(255 255 255/.35),0 8px 22px rgb(0 25 12/.3);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .4s cubic-bezier(.2,1.8,.4,1),opacity .2s}
-.pfab svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.pfab:active{transform:scale(1.14)}.pmake.on~.pfab{transform:scale(.4) rotate(45deg);opacity:0;pointer-events:none}
-.pnav a:focus-visible,.pfab:focus-visible{outline:3px solid #009444;outline-offset:-3px}.pfab:focus-visible{outline-offset:3px}
+.pnav a:nth-of-type(3){grid-column:4}
+.pfab{position:fixed;z-index:45;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));translate:-50% 0;width:72px;height:88px;border:0;padding:0 0 11px;background:none;display:grid;justify-items:center;align-content:end;gap:5px;font:600 11px/1 "Cooper Hewitt","CH",system-ui,sans-serif;color:#00371b;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pfab i{box-sizing:border-box;width:62px;height:62px;border-radius:50%;background:#ffdd00;border:4px solid #fff;box-shadow:0 6px 16px rgb(0 104 56/.35);display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}.pfab img{width:44px;height:44px;display:block;pointer-events:none}
+.pfab:active i{transform:scale(1.08)}.pfab[aria-expanded=true] i{transform:rotate(90deg) scale(1.06)}
+.pnav a:focus-visible,.pfab:focus-visible{outline:3px solid #009444;outline-offset:-3px}.pfab:focus-visible{outline:0}.pfab:focus-visible i{outline:3px solid #009444;outline-offset:2px}
 @media (prefers-reduced-transparency:reduce){.pnav .glass-bg{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
-.pmake{position:fixed;inset:0;z-index:44;background:rgb(0 55 27/.45);align-items:end;padding:12px 10px calc(84px + env(safe-area-inset-bottom))}
+.pmake{position:fixed;inset:0;z-index:44;background:rgb(0 55 27/.45);align-items:end;padding:12px 10px calc(110px + env(safe-area-inset-bottom))}
 .pmake.on{display:flex}
 .pmake>div{box-sizing:border-box;max-height:100%;overflow-y:auto;overscroll-behavior:contain;width:min(100%,440px);margin:auto auto 0;background:#fff;border-radius:28px;padding:18px 14px 16px;animation:pup .28s cubic-bezier(.2,1.2,.4,1)}@keyframes pup{from{transform:translateY(40px);opacity:0}}
 .pmake .x{float:right;width:40px;height:40px;margin:-8px -2px 0 8px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:#eef3ef;color:#00371b}.pmake .x svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.pmake h2{margin:0 6px 14px;font:700 21px/1.2 "All Round Gothic","CH","Cooper Hewitt",sans-serif;color:#006838}
@@ -54,19 +56,19 @@
 .pmake li:first-child{grid-column:1/-1}.pmake li:first-child a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-content:center}.pmake li:first-child svg{grid-row:1/3}.pmake li:first-child b{align-self:end;margin:0 0 3px}
 .pmake a:focus-visible{outline:3px solid #009444;outline-offset:2px}
 body.in-live .pfab,body.in-live .pnav,body.in-live .pmake{display:none}
-${studio ? `body{padding-bottom:calc(152px + env(safe-area-inset-bottom))}body.public .tabs{display:none}.toast{bottom:calc(154px + env(safe-area-inset-bottom))}.zip-bar{bottom:calc(154px + env(safe-area-inset-bottom))}` : ''}
+${studio ? `body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}body.public .tabs{display:none}.toast{bottom:calc(112px + env(safe-area-inset-bottom))}.zip-bar{bottom:calc(112px + env(safe-area-inset-bottom))}` : ''}
 }
-@media (prefers-reduced-motion:reduce){.pmake>div{animation:none}.pnav,.pfab,.pnav a svg,.pnav a span{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.pmake>div{animation:none}.pnav,.pfab i,.pnav a svg,.pnav a span{transition:none}}`;
   document.head.append(css);
   const bar = document.createElement('nav'); bar.className = 'pnav';
   const sheet = document.createElement('div'); sheet.className = 'pmake'; sheet.id = 'pmake';
   const btn = document.createElement('button'); btn.className = 'pfab'; btn.type = 'button'; btn.setAttribute('aria-controls', 'pmake'); btn.setAttribute('aria-expanded', 'false');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; btn.onclick = () => open(true);
+  btn.onclick = () => open(!sheet.classList.contains('on'));
   function draw() {
     const w = words[lang()], item = (k, href, tab) => `<a href="${href}" data-t="${tab}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg><span>${w[k]}</span></a>`;
     bar.setAttribute('aria-label', w.bar);
     bar.innerHTML = '<i class="glass-bg"></i><i class="pill"></i>' + item('home', home ? '#main' : './', 'home') + item('photos', to('#/findme'), 'findme') + item('hl', to('#/highlights'), 'highlights') + item('prog', to('#/programme'), 'programme');
-    btn.setAttribute('aria-label', w.create);
+    btn.innerHTML = `<i><img src="img/mark.svg" alt="" draggable="false"></i><span>${w.create}</span>`;
     const make = [['dp', to('#/assets/dps'), '#006838', '#fff'], ['wall', to('#/assets/wallpapers'), '#39B54A', '#00371B'], ['course', 'course.html', '#FFDD00', '#00371B'], ['reel', to('#/assets/reels'), '#8DC63F', '#00371B'], ['story', home ? '#stories' : './#stories', '#00371B', '#fff'], ['card', to('#/findme'), '#D7DF23', '#00371B'], ['stick', 'sticker.html', '#009444', '#fff']];
     sheet.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${w.make}"><button class="x" type="button" aria-label="${w.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>${w.make}</h2><ul>${make.map(([k, h, bg, fg]) => `<li><a href="${h}" data-k="${k}" style="background:${bg};color:${fg}"><svg viewBox="-32 -32 64 64" aria-hidden="true">${art[k]}</svg><b>${w[k]}</b>${w[`${k}_s`]}</a></li>`).join('')}</ul></div>`;
     S.x = null; sheet.querySelector('.x').onclick = () => { open(false); btn.focus({ preventScroll: true }); };

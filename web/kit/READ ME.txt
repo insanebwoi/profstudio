@@ -1,0 +1,13 @@
+30TH MSM PROFCON DESIGN KIT
+msmprofstudio.vercel.app/design.html
+
+logo        Full logo, ring, MSM Keralam. Colour on white or yellow, yellow on green, white on photos.
+pieces      Dates and place, register link, QR code, theme card, motto.
+patterns    Tiles repeat without a seam. The PNG is a large sheet.
+templates   The Profcon frame with an empty middle. SVG opens in layers in Illustrator, Figma, CorelDRAW and Inkscape.
+frames      See-through PNG frames to put on top of a photo or a clip.
+colours     Swatches for Adobe apps (.ase) and CSS.
+fonts       Cooper Hewitt (open licence, included). All Round Gothic: fonts.adobe.com. Dhikk: from its maker, Font Kallos.
+
+SVG and PDF stay sharp at any size. PNG has a see-through background.
+Do not stretch, recolour or retype the logo. For Profcon work only.
