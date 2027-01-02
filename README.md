@@ -17,6 +17,8 @@ Put all event photos in a Google Drive folder. The **public link** is a face sca
 
 `/design.html` (`design.css`, `design.js`) is the page for designers: logos, blank posters, dates and QR, colours, patterns, see-through frames and the words, one by one or as one ZIP. `node scripts/render-kit.mjs` makes all the files in `web/kit/` (run it again when a reel frame, the QR code or the logo changes). All Round Gothic is linked, not shared: its licence does not allow it. Dhikk is only in the locked team ZIP (the team says Font Kallos gave permission), never in the open kit. The PIN box opens `web/team-fonts.locked`, an encrypted ZIP of the fonts in `fonts-team/` (not in git): add font files there, run `node scripts/lock-fonts.mjs`, and the PIN is in `.env` as `FONT_PIN`.
 
+`/group.html` (`group.js`) makes a DP for a group: type the name, pick a colour, download. The big letters come from the name and can be changed. `node scripts/render-groups.mjs` makes its example pictures (`web/img/groups/`) and link preview.
+
 `/course.html` (`course.js`) says "I'm going to Profcon" the way a course would: a prescription, a blueprint, a court order and six more, with your name on it, as a post or a story. `#law-from-medicine` is the challenge link (no name in it). After changing a card run `node scripts/render-courses.mjs`: it makes the home page pictures and `img/course-share.jpg`.
 
 Every page shares the look of the home page. The studio's version is the last block of `app.css`: visitors get the home header, a yellow band with a quilt picture (`img/home/quilt-*.svg`) and the green footer (install and team login are there); the team gets a solid bar with its tabs.

@@ -89,6 +89,8 @@ a:focus-visible { outline: 3px solid var(--b500); outline-offset: 3px; border-ra
 .anyday { margin-top: clamp(44px, 5vw, 72px); } .anyday h3 { font-size: clamp(22px, 2.2vw, 30px); margin-bottom: 20px; }
 .anyday ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px clamp(12px, 2.4vw, 32px); } .anyday a { display: block; text-align: center; text-decoration: none; font-weight: 600; line-height: 1.25; color: var(--deep); border-radius: 24px; }
 .anyday img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; margin-bottom: 10px; transition: transform .25s; } .anyday a:hover img { transform: translateY(-4px) rotate(-3deg); }
+.forgroup { margin-top: clamp(44px, 5vw, 72px); display: flex; flex-wrap: wrap; align-items: center; gap: 24px clamp(28px, 4vw, 56px); } .forgroup > div:last-child { flex: 1 1 300px; } .forgroup h3 { font-size: clamp(22px, 2.2vw, 30px); } .forgroup p { margin: 8px 0 18px; max-width: 30em; }
+.forgroup-pics { display: flex; gap: 10px; } .forgroup-pics img { width: clamp(88px, 27vw, 160px); height: auto; border-radius: 50%; }
 
 /* reel frames */
 .courses { background: var(--deep); color: #fff; padding: clamp(56px, 7vw, 104px) 0; } .courses h2 { color: var(--yellow); } .courses .reels-top p { font-size: 19px; }

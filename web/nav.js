@@ -5,9 +5,9 @@
   const to = (h) => (studio ? '' : 'studio.html') + h;
   const words = {
     en: { bar: 'Main', home: 'Home', photos: 'Photos', create: 'Create', hl: 'Highlights', prog: 'Programme', make: 'What do you want to make?', close: 'Close',
-      dp: 'Profile picture', dp_s: 'With your photo, or ready-made', wall: 'Wallpaper', wall_s: 'Six for your lock screen', reel: 'Reel frame', reel_s: 'Put your clip in a Profcon frame', story: 'Insta story', story_s: 'Eleven ready to post, six move', course: 'My course card', course_s: 'I’m going to Profcon, the way your course says it', card: 'Photo card', card_s: 'From the event photos you are in', stick: 'Sticker', stick_s: 'For WhatsApp, with your name' },
+      dp: 'Profile picture', dp_s: 'With your photo, or ready-made', group: 'Group DP', group_s: 'Big letters, your colour', wall: 'Wallpaper', wall_s: 'Six for your lock screen', reel: 'Reel frame', reel_s: 'Put your clip in a Profcon frame', story: 'Insta story', story_s: 'Eleven ready to post, six move', course: 'My course card', course_s: 'I’m going to Profcon, the way your course says it', card: 'Photo card', card_s: 'From the event photos you are in', stick: 'Sticker', stick_s: 'For WhatsApp, with your name' },
     ml: { bar: 'പ്രധാന മെനു', home: 'ഹോം', photos: 'ഫോട്ടോകൾ', create: 'ഉണ്ടാക്കാം', hl: 'ഹൈലൈറ്റ്സ്', prog: 'പരിപാടി', make: 'എന്താണ് ഉണ്ടാക്കേണ്ടത്?', close: 'അടയ്ക്കൂ',
-      dp: 'പ്രൊഫൈൽ ചിത്രം', dp_s: 'നിങ്ങളുടെ ഫോട്ടോയുമായി, അല്ലെങ്കിൽ റെഡിമെയ്ഡ്', wall: 'വാൾപേപ്പർ', wall_s: 'ലോക്ക് സ്ക്രീനിന് ആറെണ്ണം', reel: 'റീൽ ഫ്രെയിം', reel_s: 'നിങ്ങളുടെ വീഡിയോ Profcon ഫ്രെയിമിൽ', story: 'ഇൻസ്റ്റ സ്റ്റോറി', story_s: 'പോസ്റ്റ് ചെയ്യാൻ റെഡിയായ പതിനൊന്നെണ്ണം', course: 'എന്റെ കോഴ്സ് കാർഡ്', course_s: 'നിങ്ങളുടെ കോഴ്സിന്റെ ഭാഷയിൽ ഒരു Profcon കാർഡ്', card: 'ഫോട്ടോ കാർഡ്', card_s: 'നിങ്ങളുള്ള ഇവന്റ് ഫോട്ടോകളിൽ നിന്ന്', stick: 'സ്റ്റിക്കർ', stick_s: 'നിങ്ങളുടെ പേരുമായി, വാട്ട്സ്ആപ്പിന്' },
+      dp: 'പ്രൊഫൈൽ ചിത്രം', dp_s: 'നിങ്ങളുടെ ഫോട്ടോയുമായി, അല്ലെങ്കിൽ റെഡിമെയ്ഡ്', group: 'ഗ്രൂപ്പ് ഡിപി', group_s: 'വലിയ അക്ഷരം, ഇഷ്ടമുള്ള നിറം', wall: 'വാൾപേപ്പർ', wall_s: 'ലോക്ക് സ്ക്രീനിന് ആറെണ്ണം', reel: 'റീൽ ഫ്രെയിം', reel_s: 'നിങ്ങളുടെ വീഡിയോ Profcon ഫ്രെയിമിൽ', story: 'ഇൻസ്റ്റ സ്റ്റോറി', story_s: 'പോസ്റ്റ് ചെയ്യാൻ റെഡിയായ പതിനൊന്നെണ്ണം', course: 'എന്റെ കോഴ്സ് കാർഡ്', course_s: 'നിങ്ങളുടെ കോഴ്സിന്റെ ഭാഷയിൽ ഒരു Profcon കാർഡ്', card: 'ഫോട്ടോ കാർഡ്', card_s: 'നിങ്ങളുള്ള ഇവന്റ് ഫോട്ടോകളിൽ നിന്ന്', stick: 'സ്റ്റിക്കർ', stick_s: 'നിങ്ങളുടെ പേരുമായി, വാട്ട്സ്ആപ്പിന്' },
   };
   const lang = () => (studio && localStorage.getItem('ps-lang') === 'ml' ? 'ml' : 'en');     // the home page is in English
   const n = 'M-18.6-19.6V1a18.6 18.6 0 0 0 37.2 0V-19.6H7.15V1a7.15 7.15 0 0 1-14.3 0V-19.6Z';
@@ -19,6 +19,7 @@
   };
   const art = {
     dp: `<circle cx="0" cy="-15" r="8" fill="#FFDD00"/><path fill="#8DC63F" d="${n}" transform="translate(0 13) rotate(180) scale(.8)"/>`,
+    group: '<circle r="27" fill="#006838"/><path d="M-25.500 9h51A27 27 0 0 1-25.500 9z" fill="#fff"/><path d="M-14 2v-16l7 9 7-9V2M5-14h13M11.500-14V2" fill="none" stroke="#FFDD00" stroke-width="5" stroke-linejoin="round"/>',
     wall: '<rect x="-14" y="-28" width="28" height="56" rx="8" fill="#FFDD00"/><circle cx="0" cy="4" r="6.500" fill="#006838"/><path d="M-14 9C-6 4 6 14 14 8V20a8 8 0 0 1-8 8H-6a8 8 0 0 1-8-8z" fill="#009444"/>',
     reel: `<path fill="#006838" d="${n}" transform="translate(0 -13) rotate(180) scale(.66)"/><path fill="#006838" d="${n}" transform="translate(0 12) scale(.66)"/><path fill="#fff" d="M-4-7v13l11-6.500z"/>`,
     story: `<rect x="-17" y="-28" width="34" height="56" rx="9" fill="#FFDD00"/><path d="M-10-20H-2M3-20h7" stroke="#006838" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="-5" r="5.500" fill="#006838"/><path fill="#006838" d="${n}" transform="translate(0 13) rotate(180) scale(.5)"/>`,
@@ -53,7 +54,6 @@
 .pmake ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pmake a{display:block;border-radius:22px;padding:9px 13px 12px;text-decoration:none;font:400 13.5px/1.35 "Cooper Hewitt","CH",sans-serif;height:100%}
 .pmake a b{display:block;font:700 17px/1.2 "All Round Gothic","CH","Cooper Hewitt",sans-serif;margin:5px 0 2px}.pmake a svg{display:block;width:44px;height:44px;margin-left:-4px}
-.pmake li:first-child{grid-column:1/-1}.pmake li:first-child a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-content:center}.pmake li:first-child svg{grid-row:1/3}.pmake li:first-child b{align-self:end;margin:0 0 3px}
 .pmake a:focus-visible{outline:3px solid #009444;outline-offset:2px}
 body.in-live .pfab,body.in-live .pnav,body.in-live .pmake{display:none}
 ${studio ? `body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}body.public .tabs{display:none}.toast{bottom:calc(112px + env(safe-area-inset-bottom))}.zip-bar{bottom:calc(112px + env(safe-area-inset-bottom))}` : ''}
@@ -69,7 +69,7 @@ ${studio ? `body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}body.p
     bar.setAttribute('aria-label', w.bar);
     bar.innerHTML = '<i class="glass-bg"></i><i class="pill"></i>' + item('home', home ? '#main' : './', 'home') + item('photos', to('#/findme'), 'findme') + item('hl', to('#/highlights'), 'highlights') + item('prog', to('#/programme'), 'programme');
     btn.innerHTML = `<i><img src="img/mark.svg" alt="" draggable="false"></i><span>${w.create}</span>`;
-    const make = [['dp', to('#/assets/dps'), '#006838', '#fff'], ['wall', to('#/assets/wallpapers'), '#39B54A', '#00371B'], ['course', 'course.html', '#FFDD00', '#00371B'], ['reel', to('#/assets/reels'), '#8DC63F', '#00371B'], ['story', home ? '#stories' : './#stories', '#00371B', '#fff'], ['card', to('#/findme'), '#D7DF23', '#00371B'], ['stick', 'sticker.html', '#009444', '#fff']];
+    const make = [['dp', to('#/assets/dps'), '#006838', '#fff'], ['group', 'group.html', '#FFDD00', '#00371B'], ['wall', to('#/assets/wallpapers'), '#8DC63F', '#00371B'], ['course', 'course.html', '#D7DF23', '#00371B'], ['reel', to('#/assets/reels'), '#39B54A', '#00371B'], ['story', home ? '#stories' : './#stories', '#00371B', '#fff'], ['card', to('#/findme'), '#D7DF23', '#00371B'], ['stick', 'sticker.html', '#009444', '#fff']];
     sheet.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${w.make}"><button class="x" type="button" aria-label="${w.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>${w.make}</h2><ul>${make.map(([k, h, bg, fg]) => `<li><a href="${h}" data-k="${k}" style="background:${bg};color:${fg}"><svg viewBox="-32 -32 64 64" aria-hidden="true">${art[k]}</svg><b>${w[k]}</b>${w[`${k}_s`]}</a></li>`).join('')}</ul></div>`;
     S.x = null; sheet.querySelector('.x').onclick = () => { open(false); btn.focus({ preventScroll: true }); };
     mark();

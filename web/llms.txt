@@ -10,6 +10,7 @@
 - [Profcon DP maker](https://msmprofstudio.vercel.app/profcon-dp.html): profile pictures with your photo, or ready-made
 - [Posters, status and wallpapers](https://msmprofstudio.vercel.app/profcon-posters.html): pictures to save and share
 - [Course cards](https://msmprofstudio.vercel.app/course.html): "I'm going to Profcon" the way each course says it
+- [Group DP maker](https://msmprofstudio.vercel.app/group.html): a WhatsApp group picture with big letters, the group name and a colour
 - [Sticker maker](https://msmprofstudio.vercel.app/sticker.html): your face and name on a Profcon sticker
 - [Photo studio](https://msmprofstudio.vercel.app/studio.html): find your event photos with a selfie, highlights, reel frames
 - [Design kit](https://msmprofstudio.vercel.app/design.html): logos, colours, patterns, blank posters and frames for designers
