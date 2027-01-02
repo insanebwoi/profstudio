@@ -1,6 +1,6 @@
 /* ProfStudio offline support: the app opens instantly and the face scanner's models
    (16 MB) are downloaded once. The API and the photos themselves are never cached here. */
-const V = 'ps-v33';
+const V = 'ps-v34';
 const SHELL = ['./', 'index.html', 'home.css', 'story.js', 'events.js', 'programme.js', 'home.js', 'today.js', 'caption.js', 'welcome.js', 'nav.js', 'sticker.html', 'sticker.js', 'course.html', 'course.js', 'group.html', 'group.js', 'design.html', 'design.css', 'design.js', 'img/home/lockup.svg', 'img/home/lockup-yellow.svg', 'img/home/quilt-find.svg', 'img/home/quilt-highlights.svg', 'img/home/quilt-assets.svg', 'studio.html', 'app.css', 'app.js', 'scan.js', 'zip.js', 'i18n.js', 'media.js', 'outro.js', 'assets.js',
   'img/profcon-30.png', 'img/profcon-30-white.png', 'img/qr-register.svg', 'img/renai-msm-white.svg', 'img/dp-switch.webp',
   'img/mark.svg', 'img/mark-mono.svg', 'manifest.webmanifest'];

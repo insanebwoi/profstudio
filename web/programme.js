@@ -39,8 +39,8 @@
   function paint() {
     if (!data || !box) return;
     box.querySelectorAll('[data-tick]').forEach((b) => { const on = !!ticks[b.dataset.tick]?.on; b.setAttribute('aria-pressed', on); b.closest('.prog-ses, .slot').classList.toggle('ticked', on); });
-    const all = sessions(), say = box.querySelector('.prog-me p');
-    if (say) say.innerHTML = `<b>${I18N.t('prog_done', { n: all.filter(isOn).length, all: all.length })}</b> ${t('prog_here')}`;
+    const all = sessions(), say = box.querySelector('.prog-count');
+    if (say) say.textContent = I18N.t('prog_done', { n: all.filter(isOn).length, all: all.length });
     box.querySelectorAll('[data-day]').forEach((el) => {
       const of = all.filter((s) => day(s) === el.dataset.day), n = of.filter(isOn).length;
       el.querySelector('span').textContent = `${n}/${of.length}`; el.querySelector('i').style.width = `${100 * n / of.length}%`;
@@ -59,13 +59,15 @@
       if (!ok) { PS.toast(t('prog_copy_no')); return; }
     }
     PS.toast(t('prog_copied'));
-    const i = btn.querySelector('i') || btn, was = i.dataset.was || (i.dataset.was = i.textContent);
-    i.textContent = t('prog_copied'); btn.classList.add('done'); clearTimeout(btn.back);
-    btn.back = setTimeout(() => { i.textContent = was; btn.classList.remove('done'); }, 1600);
+    const el = btn.querySelector('span') || btn, text0 = btn.dataset.copy == null && (btn.dataset.was ||= el.textContent);          // a button says Copied, a piece of text only turns green
+    if (text0) el.textContent = t('prog_copied');
+    btn.classList.add('done'); clearTimeout(btn.back);
+    btn.back = setTimeout(() => { if (text0) el.textContent = text0; btn.classList.remove('done'); }, 1400);
   }
 
   // ---- drawing
-  const line = (label, text, cls = '') => `<li><button type="button" class="prog-line ${cls}" data-copy="${esc(text)}">${label ? `<small>${esc(label)}</small>` : ''}<span dir="auto">${esc(text)}</span><i>${t('prog_copy')}</i></button></li>`;
+  /** One piece of text that copies when tapped. */
+  const bit = (text, cls = '', words) => `<button type="button" class="prog-bit ${cls}${words && hits(text, words) ? ' hit' : ''}" data-copy="${esc(text)}" title="${t('prog_copy')}" dir="auto">${esc(text)}</button>`;
   function drawLock() {
     box.innerHTML = `<form class="prog-lock" autocomplete="off"><h2>${t('prog_lock_h')}</h2><p>${t('prog_lock_p')}</p>
       <div><label><span class="sr">PIN</span><input type="text" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="btn" type="submit">${t('prog_open')}</button></div>
@@ -101,10 +103,19 @@
   }
   const hits = (text, words) => words.some((w) => plain(text).includes(w));
   const tick = (s) => `<button type="button" class="prog-tick" data-tick="${s.id}" aria-pressed="false" aria-label="${esc(`${t('prog_tick')}: ${s.tag || ''} ${s.title}`)}" title="${t('prog_tick')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></button>`;
-  const card = (s, id, head, words) => `<article class="prog-ses" id="ps-${id.replace(/\./g, '-')}" tabindex="-1"><header><h3>${head ? `<small>${esc(head)}</small>` : ''}${esc(s.tag || s.title)}</h3>${tick(s)}<button type="button" class="btn ghost" data-s="${id}">${t('prog_copy_session')}</button></header>
-        <ul class="prog-lines">${[[t('prog_time'), span(s)], s.tag && [t('prog_tag'), s.tag], [t('prog_title'), s.title, 'title'], ...s.lines].filter(Boolean).map(([k, v, c]) => line(k, v, `${c || ''}${words && hits(v, words) ? ' hit' : ''}`)).join('')}</ul></article>`;
-  const personCard = (p) => `<li class="prog-who"><ul class="prog-lines">${line('', p.name, 'title')}</ul>${p.in.map((w) => `<button type="button" class="go" data-go="${w.id}"><b>${esc(w.role)}</b> ${esc(w.where)}, ${esc(w.when)}</button>`).join('')}</li>`;
-  const head = (say, btn) => `<div class="prog-head"><p role="status">${say}</p>${btn ? `<button type="button" class="btn ghost" data-all>${btn}</button>` : ''}</div>`;
+  /** A session as small as it can be: title, lines under it, then each label once with its texts beside it (names next to each other). */
+  function card(s, id, head, words) {
+    const groups = [], fold = !words && matchMedia('(max-width: 860px)').matches, b = (v, c) => bit(v, c, words);
+    s.lines.forEach(([k, v]) => { const g = groups.at(-1); if (g && g.k === k) g.v.push(v); else groups.push({ k, v: [v] }); });
+    return `<article class="prog-ses" id="ps-${id.replace(/\./g, '-')}" tabindex="-1">${head ? `<p class="from">${esc(head)}</p>` : ''}
+      <header>${tick(s)}${b(span(s), 'time')}${s.tag ? b(s.tag, 'tag') : ''}<button type="button" class="all" data-s="${id}" aria-label="${esc(`${t('prog_copy_session')}: ${s.title}`)}" title="${t('prog_copy_session')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.500 4h-8A1.500 1.500 0 0 0 4 5.500v8A1.500 1.500 0 0 0 5.500 15"/></svg><span>${t('prog_copy')}</span></button></header>
+      <h3>${b(s.title)}</h3>
+      ${groups.map(({ k, v }) => (/^(malayalam|subtitle)$/i.test(k) ? v.map((x) => b(x, 'sub')).join('')
+        : fold && v.length > 1 && /^(discussion|about|in this session)$/i.test(k) ? `<details><summary>${esc(k)} <b>${v.length}</b></summary>${v.map((x) => b(x, 'sub')).join('')}</details>`
+        : `<div class="grp${PEOPLE.test(k) ? ' who' : ''}"><small>${esc(k)}</small><div>${v.map((x) => b(x)).join('')}</div></div>`)).join('')}</article>`;
+  }
+  const personCard = (p) => `<li>${bit(p.name)}${p.in.map((w) => `<button type="button" class="go" data-go="${w.id}"><b>${esc(w.role)}</b> ${esc(w.where)}, ${esc(w.when)}</button>`).join('')}</li>`;
+  const head = (main, hint, btn) => `<div class="prog-head"><div role="status">${main}</div><p>${hint ? `${hint} ` : ''}<b class="prog-count"></b></p>${btn ? `<button type="button" class="all" data-all>${btn}</button>` : ''}</div>`;
 
   /** The whole event on one page: a row for each starting time, the main hall and Venue 2 side by side. */
   function chart() {
@@ -133,21 +144,22 @@
         else if (words.every((w) => all.includes(w))) some.push([s, d, x, id]);
       });
       const out = (exact.length ? exact : some).map(([s, d, x, id]) => card(s, id, `${x.name}, ${d.text}`, words));
-      panel.innerHTML = head(out.length ? I18N.t(out.length === 1 ? 'prog_found_1' : 'prog_found', { n: out.length }) : t('prog_none')) + out.join('');
+      panel.innerHTML = head(out.length ? I18N.t(out.length === 1 ? 'prog_found_1' : 'prog_found', { n: out.length }) : t('prog_none'), out.length ? t('prog_hint') : '') + `<div class="prog-cols">${out.join('')}</div>`;
     } else if (tab === data.length + 1) {
-      panel.innerHTML = head(t('prog_chart_hint')) + chart();
+      panel.innerHTML = head(t('prog_chart_hint'), t('prog_here')) + chart();
     } else if (tab === data.length) {
-      panel.innerHTML = `${head(I18N.t('prog_people', { n: people.length }), t('prog_copy_names'))}<ul class="prog-people">${people.map(personCard).join('')}</ul>`;
+      panel.innerHTML = `${head(I18N.t('prog_people', { n: people.length }), '', t('prog_copy_names'))}<ul class="prog-people">${people.map(personCard).join('')}</ul>`;
     } else {
       const x = data[tab];
-      panel.innerHTML = `${head(t('prog_hint'), t('prog_copy_all'))}${x.title === x.name ? '' : `<ul class="prog-lines">${line('', x.title, 'big')}</ul>`}
-        ${x.days.map((d, di) => `<ul class="prog-lines">${line('', d.text, 'big')}</ul>${d.sessions.map((s, si) => card(s, `${tab}.${di}.${si}`)).join('')}`).join('')}`;
+      const one = x.days.length === 1;
+      panel.innerHTML = head(bit(one ? x.days[0].text : x.title, 'big'), t('prog_hint'), t('prog_copy_all'))
+        + x.days.map((d, di) => `${one ? '' : bit(d.text, 'big date')}<div class="prog-cols">${d.sessions.map((s, si) => card(s, `${tab}.${di}.${si}`)).join('')}</div>`).join('');
     }
   }
   function drawTabs() {
-    box.innerHTML = `<div class="prog-find" role="search"><label><span class="sr">${t('prog_search')}</span><input type="search" placeholder="${t('prog_search')}" value="${esc(query)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><button type="button" data-clear hidden>${t('prog_clear')}</button></div>
-      <div class="prog-me"><p role="status"></p><button type="button" class="btn ghost" data-out>${t('prog_logout')}</button></div>
-      <div class="prog-tabs" role="tablist" aria-label="${t('programme')}">${[...data.map((d) => d.name), t('prog_names'), t('prog_chart')].map((n, i) => `<button type="button" role="tab" id="pt${i}" aria-controls="progPanel">${esc(n)}</button>`).join('')}</div>
+    box.innerHTML = `<div class="prog-bar"><div class="prog-find" role="search"><label><span class="sr">${t('prog_search')}</span><input type="search" placeholder="${t('prog_search')}" value="${esc(query)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><button type="button" data-clear hidden>${t('prog_clear')}</button></div>
+      <button type="button" class="all" data-out>${t('prog_logout')}</button>
+      <div class="prog-tabs" role="tablist" aria-label="${t('programme')}">${[...data.map((d) => d.name), t('prog_names'), t('prog_chart')].map((n, i) => `<button type="button" role="tab" id="pt${i}" aria-controls="progPanel">${esc(n)}</button>`).join('')}</div></div>
       <div id="progPanel" role="tabpanel"></div>`;
     box.querySelector('.prog-find input').oninput = (e) => { query = e.target.value; drawPanel(); };
     drawPanel();
