@@ -111,8 +111,8 @@
       <header>${tick(s)}${b(span(s), 'time')}${s.tag ? b(s.tag, 'tag') : ''}<button type="button" class="all" data-s="${id}" aria-label="${esc(`${t('prog_copy_session')}: ${s.title}`)}" title="${t('prog_copy_session')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A1.5 1.5 0 0 0 13.500 4h-8A1.500 1.500 0 0 0 4 5.500v8A1.500 1.500 0 0 0 5.500 15"/></svg><span>${t('prog_copy')}</span></button></header>
       <h3>${b(s.title)}</h3>
       ${groups.map(({ k, v }) => (/^(malayalam|subtitle)$/i.test(k) ? v.map((x) => b(x, 'sub')).join('')
-        : fold && v.length > 1 && /^(discussion|about|in this session)$/i.test(k) ? `<details><summary>${esc(k)} <b>${v.length}</b></summary>${v.map((x) => b(x, 'sub')).join('')}</details>`
-        : `<div class="grp${PEOPLE.test(k) ? ' who' : ''}"><small>${esc(k)}</small><div>${v.map((x) => b(x)).join('')}</div></div>`)).join('')}</article>`;
+        : fold && v.length > 1 && /^(discussion|about|in this session)$/i.test(k) ? `<details><summary>${esc(k)} <b>${v.length}</b></summary>${bit(k, 'lab')}${v.map((x) => b(x, 'sub')).join('')}</details>`
+        : `<div class="grp${PEOPLE.test(k) ? ' who' : ''}">${bit(k, 'lab')}<div>${v.map((x) => b(x)).join('')}</div></div>`)).join('')}</article>`;
   }
   const personCard = (p) => `<li>${bit(p.name)}${p.in.map((w) => `<button type="button" class="go" data-go="${w.id}"><b>${esc(w.role)}</b> ${esc(w.where)}, ${esc(w.when)}</button>`).join('')}</li>`;
   const head = (main, hint, btn) => `<div class="prog-head"><div role="status">${main}</div><p>${hint ? `${hint} ` : ''}<b class="prog-count"></b></p>${btn ? `<button type="button" class="all" data-all>${btn}</button>` : ''}</div>`;
