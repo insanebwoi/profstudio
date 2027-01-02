@@ -339,7 +339,7 @@ module.exports = async (req, res) => {
     if (route === 'status') {
       const st = db.idx.settings || {};
       return send(res, 200, { mode: 'cloud', team, admin: false, event: db.idx.event, indexed: db.photos.size, faces: db.n,
-        settings: { site_url: st.site_url || '', hide_minors: st.hide_minors !== false, credits: st.credits || {}, schedule: st.schedule || [],
+        settings: { site_url: st.site_url || '', hide_minors: st.hide_minors !== false, credits: st.credits || {}, schedule: team ? st.schedule || [] : [],
           links: st.links || {}, about: st.about || '' },
         tags: db.idx.tags || [], tag_words: db.idx.tag_words || [],
         features: { share: !!a.secret, notify: hasKV(), hide: hasKV(), stats: hasKV(), feedback: hasKV(), live: live.enabled() && !!a.secret },

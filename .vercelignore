@@ -10,3 +10,6 @@ requirements-ci.txt
 scripts
 .github
 publish.sh
+programme-team
+fonts-team
+.env

@@ -1251,29 +1251,20 @@
   $('#wayList').addEventListener('click', (e) => { if (e.target.closest('.is-more button')) { wayOpen = !wayOpen; renderProgramme(); $('#wayList .is-more button').focus({ preventScroll: true }); } });
   function renderProgramme() {
     clearTimeout(progT);
-    const set = settings(), sched = set.schedule || [], now = eventNow();
-    const list = $('#progList'); list.innerHTML = '';
-    const cur = sched.find((s) => now >= s.start && now < s.end);
-    const next = sched.find((s) => s.start > now);
+    Programme.draw($('#progList'), () => S.tabShown === 'programme' && renderProgramme());
+    const set = settings(), sched = Programme.sessions(), now = eventNow();          // nothing until the PIN is typed
+    const cur = sched.filter((s) => now >= s.start && now < s.end);
+    const first = sched.find((s) => s.start > now), next = first && first.start - now < 12 * 3600 ? sched.filter((s) => s.start === first.start) : [];
     const nc = $('#nowCard'); nc.innerHTML = '';
-    nc.hidden = !cur && !(next && next.start - now < 12 * 3600);
-    if (cur) nc.append(h('div', { class: 'now' }, h('span', { class: 'pill live' }, t('now_on')), h('b', {}, cur.title), h('span', {}, `${hm(cur.start)} – ${hm(cur.end)}`)));
-    if (next && next.start - now < 12 * 3600) nc.append(h('div', { class: 'now' }, h('span', { class: 'pill' }, t('up_next')), h('b', {}, next.title), h('span', {}, hm(next.start))));
+    nc.hidden = !cur.length && !next.length;
+    cur.forEach((s) => nc.append(h('div', { class: 'now' }, h('span', { class: 'pill live' }, t('now_on')), h('b', {}, s.title), h('span', {}, `${hm(s.start)} – ${hm(s.end)}`))));
+    next.forEach((s) => nc.append(h('div', { class: 'now' }, h('span', { class: 'pill' }, t('up_next')), h('b', {}, s.title), h('span', {}, hm(s.start)))));
     // the way to Profcon: the stops to come, then the three days
     const lang = I18N.lang === 'ml' ? 'ml' : 'en', w = Events.W[lang];
+    $('#wayList').hidden = !Programme.isOpen();
     $('#wayList').innerHTML = `<h3 class="tl-head">${w.road}</h3><ol class="way">${Events.rows(lang, false, wayOpen)}
-      <li class="main"><div class="days" aria-hidden="true"><b>08</b><b>09</b><b>10</b></div><div><h3>${w.main}</h3><p>${w.where}${sched.length ? '' : `<br>${w.soon}`}</p>
+      <li class="main"><div class="days" aria-hidden="true"><b>08</b><b>09</b><b>10</b></div><div><h3>${w.main}</h3><p>${w.where}</p>
       <p class="acts"><a class="btn primary" href="https://profcon.msmkerala.in/register">${w.pass}</a><a class="btn ghost" href="profcon-30.ics" download>${w.cal}</a><a class="btn ghost" href="https://www.google.com/maps/place/khayaal+palace/data=!4m2!3m1!1s0x3ba7cd0009f46127:0x71799e8d19525dc4">${w.map}</a></p></div></li></ol>`;
-    let day = null;
-    sched.forEach((s) => {
-      const d = new Date(s.start * 1000).toLocaleDateString(I18N.lang === 'ml' ? 'ml-IN' : [], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-      if (d !== day) { day = d; list.append(h('h3', { class: 'tl-head' }, d)); }
-      const state = now >= s.end ? 'past' : now >= s.start ? 'live' : '';
-      list.append(h('div', { class: `session ${state}` },
-        h('div', { class: 'time' }, hm(s.start), h('span', {}, hm(s.end))),
-        h('div', { class: 'title' }, s.title),
-        state === 'live' ? h('span', { class: 'pill live' }, t('now_on')) : state === 'past' ? h('span', { class: 'pill past' }, t('ended')) : null));
-    });
     const about = $('#aboutCard');
     about.hidden = !set.about;
     about.innerHTML = '';

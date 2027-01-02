@@ -59,3 +59,5 @@
 .lock { margin-top: 16px; background: var(--b500); color: #fff; border-radius: 28px; padding: 24px 26px; display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 6px 14px; align-items: center; } .lock h3 { color: var(--yellow); font-size: 24px; } .lock p { font-size: 16px; }
 .lock input { width: 100%; height: 56px; border: 3px solid transparent; border-radius: 9999px; background: #fff; color: var(--deep); text-align: center; font: 600 20px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; } .lock input::placeholder { color: var(--muted); } .lock input:focus { outline: 0; border-color: var(--yellow); } .lock input[aria-invalid=true] { border-color: #ff9d8f; } .lock .btn:disabled { opacity: .6; } .lock .pin-say { grid-column: 1 / -1; font-weight: 600; } .lock .pin-say:empty { display: none; } .lock .btn:focus-visible { outline-color: #fff; }
 @media (max-width: 860px) { .lock { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; } .lock .btn { width: 100%; } }
+
+.words + .more { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
