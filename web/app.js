@@ -1251,7 +1251,10 @@
   $('#wayList').addEventListener('click', (e) => { if (e.target.closest('.is-more button')) { wayOpen = !wayOpen; renderProgramme(); $('#wayList .is-more button').focus({ preventScroll: true }); } });
   function renderProgramme() {
     clearTimeout(progT);
-    Programme.draw($('#progList'), () => S.tabShown === 'programme' && renderProgramme());
+    const isOpen = Programme.isOpen(), main = $('.prog-main'), pl = $('#progList'), way = $('#wayList');
+    if (isOpen ? pl.nextElementSibling !== way : main.lastElementChild !== pl) main.insertBefore(pl, isOpen ? way : null);          // the PIN box comes last, the programme first
+    $('#view-programme').classList.toggle('is-open', isOpen);
+    Programme.draw(pl, () => S.tabShown === 'programme' && renderProgramme(), feat('ticks'));
     const set = settings(), sched = Programme.sessions(), now = eventNow();          // nothing until the PIN is typed
     const cur = sched.filter((s) => now >= s.start && now < s.end);
     const first = sched.find((s) => s.start > now), next = first && first.start - now < 12 * 3600 ? sched.filter((s) => s.start === first.start) : [];
@@ -1261,7 +1264,6 @@
     next.forEach((s) => nc.append(h('div', { class: 'now' }, h('span', { class: 'pill' }, t('up_next')), h('b', {}, s.title), h('span', {}, hm(s.start)))));
     // the way to Profcon: the stops to come, then the three days
     const lang = I18N.lang === 'ml' ? 'ml' : 'en', w = Events.W[lang];
-    $('#wayList').hidden = !Programme.isOpen();
     $('#wayList').innerHTML = `<h3 class="tl-head">${w.road}</h3><ol class="way">${Events.rows(lang, false, wayOpen)}
       <li class="main"><div class="days" aria-hidden="true"><b>08</b><b>09</b><b>10</b></div><div><h3>${w.main}</h3><p>${w.where}</p>
       <p class="acts"><a class="btn primary" href="https://profcon.msmkerala.in/register">${w.pass}</a><a class="btn ghost" href="profcon-30.ics" download>${w.cal}</a><a class="btn ghost" href="https://www.google.com/maps/place/khayaal+palace/data=!4m2!3m1!1s0x3ba7cd0009f46127:0x71799e8d19525dc4">${w.map}</a></p></div></li></ol>`;

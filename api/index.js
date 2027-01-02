@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const PROG = require('../lib/programme-key.json');        // made by scripts/lock-programme.mjs
 const live = require('../lib/live.js');                 // online sessions (LiveKit)
 
 const DATA = path.join(process.cwd(), 'site-data');
@@ -342,7 +343,7 @@ module.exports = async (req, res) => {
         settings: { site_url: st.site_url || '', hide_minors: st.hide_minors !== false, credits: st.credits || {}, schedule: team ? st.schedule || [] : [],
           links: st.links || {}, about: st.about || '' },
         tags: db.idx.tags || [], tag_words: db.idx.tag_words || [],
-        features: { share: !!a.secret, notify: hasKV(), hide: hasKV(), stats: hasKV(), feedback: hasKV(), live: live.enabled() && !!a.secret },
+        features: { share: !!a.secret, notify: hasKV(), hide: hasKV(), stats: hasKV(), feedback: hasKV(), ticks: hasKV(), live: live.enabled() && !!a.secret },
         ...(team ? { photos: db.photos.size, people: db.idx.persons.length, generated: db.idx.generated } : {}) });
     }
     if (route === 'login' && M === 'POST') {
@@ -376,6 +377,18 @@ module.exports = async (req, res) => {
     }
     if (route === 'highlights' && M === 'GET') {           // the public album the team picked
       return send(res, 200, { items: publicItems(withPhotos(db, (await highlightIds(db)).map((photo) => ({ photo })))) });
+    }
+    if (route === 'ticks' && M === 'POST') {                // the programme's ticks, shared by everyone who opened it with the PIN
+      if (!hasKV()) return send(res, 501, { detail: 'Not available yet.' });
+      const b = await body(req);
+      const sum = crypto.createHash('sha256').update(String(b.key || '')).digest();
+      if (!crypto.timingSafeEqual(sum, Buffer.from(PROG.sha256, 'hex'))) return send(res, 403, { detail: 'Open the programme again.' });
+      const set = Object.entries(b.set && typeof b.set === 'object' ? b.set : {}).filter(([k]) => /^\d-\d{10}-\d$/.test(k)).slice(0, 100);
+      if (set.length && await limited('ticks', ip, 300, 600)) return send(res, 429, { detail: 'Too many changes. Wait a few minutes.' });
+      const flat = (await kv([...(set.length ? [['HSET', `${P}ticks`, ...set.flatMap(([k, v]) => [k, v ? 1 : 0])]] : []), ['HGETALL', `${P}ticks`]])).pop() || [];
+      const ticks = {};
+      for (let i = 0; i < flat.length; i += 2) ticks[flat[i]] = flat[i + 1] === '1';
+      return send(res, 200, { ticks });
     }
     if (route === 'feedback' && M === 'POST') {             // rate the event
       if (!hasKV()) return send(res, 501, { detail: 'Not available yet.' });
