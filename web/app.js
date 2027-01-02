@@ -1254,7 +1254,7 @@
     const isOpen = Programme.isOpen(), main = $('.prog-main'), pl = $('#progList'), way = $('#wayList');
     if (isOpen ? pl.nextElementSibling !== way : main.lastElementChild !== pl) main.insertBefore(pl, isOpen ? way : null);          // the PIN box comes last, the programme first
     $('#view-programme').classList.toggle('is-open', isOpen);
-    Programme.draw(pl, () => S.tabShown === 'programme' && renderProgramme(), feat('ticks'));
+    Programme.draw(pl, () => S.tabShown === 'programme' && renderProgramme());
     const set = settings(), sched = Programme.sessions(), now = eventNow();          // nothing until the PIN is typed
     const cur = sched.filter((s) => now >= s.start && now < s.end);
     const first = sched.find((s) => s.start > now), next = first && first.start - now < 12 * 3600 ? sched.filter((s) => s.start === first.start) : [];
